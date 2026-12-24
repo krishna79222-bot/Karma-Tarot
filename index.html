@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="te">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Karma Tarot Telugu — కర్మ టారట్ తెలుగు</title>
+  <style>
+    :root{
+      --bg:#0b0816;--card:#17122b;--text:#f5f3ff;--muted:#b9b0d9;
+      --gold:#f59e0b;--gold2:#fde68a;--line:#312559;--accent:#8b5cf6;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+      background:radial-gradient(circle at top,#221547,var(--bg) 60%);
+      color:var(--text);min-height:100vh;
+    }
+    .wrap{max-width:980px;margin:0 auto;padding:18px}
+    header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:14px}
+    h1{margin:0;font-size:24px;color:var(--gold2)}
+    .muted{color:var(--muted);font-size:13px}
+    .controls{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+    .btn{
+      border:1px solid var(--line);background:var(--card);color:var(--text);
+      padding:10px 14px;border-radius:12px;font-weight:700;cursor:pointer;
+    }
+    .btn.active,.btn.gold{background:var(--gold);color:#140e24;border-color:var(--gold)}
+    .board{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:18px 0}
+    .tarot-card{
+      background:linear-gradient(160deg,#26184f,#120d24);
+      border:1px solid rgba(245,158,11,.45);border-radius:16px;
+      padding:16px 12px;min-height:185px;display:flex;flex-direction:column;
+      justify-content:space-between;align-items:center;text-align:center;
+      cursor:pointer;transition:transform .2s,border-color .2s;
+    }
+    .tarot-card:hover{transform:translateY(-3px)}
+    .tarot-card.revealed{border-color:var(--gold2);background:linear-gradient(160deg,#1d1638,#110c21)}
+    .back-symbol{font-size:32px;color:var(--gold);margin:auto}
+    .pos{font-size:11px;color:var(--gold2);letter-spacing:.4px}
+    .name{font-size:16px;font-weight:800;margin:6px 0}
+    .orient{font-size:12px;padding:3px 8px;border-radius:999px;background:rgba(139,92,246,.25);color:#ddd6fe}
+    .panel{
+      background:var(--card);border:1px solid var(--line);border-radius:16px;
+      padding:16px;margin-top:14px;
+    }
+    .quick-qs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+    .chip{
+      border:1px solid rgba(245,158,11,.5);background:rgba(245,158,11,.12);
+      color:var(--gold2);padding:8px 12px;border-radius:999px;font-size:13px;cursor:pointer;
+    }
+    .chat-box{
+      max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;
+      margin:12px 0;padding-right:4px;
+    }
+    .msg{padding:10px 12px;border-radius:12px;line-height:1.45;font-size:14px}
+    .msg.user{background:#2d2254;align-self:flex-end;max-width:85%}
+    .msg.bot{background:#120d24;border:1px solid var(--line);align-self:flex-start;max-width:95%}
+    .input-row{display:flex;gap:8px}
+    .input-row input{
+      flex:1;min-width:0;background:#0e0a1d;color:var(--text);
+      border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>కర్మ టారట్ తెలుగు • Karma Tarot Telugu</h1>
+        <div class="muted">కార్డ్స్ ఓపెన్ చేసి, ఇక్కడే మీ ప్రశ్నలు అడగండి</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn gold" type="button" onclick="revealAll()">అన్ని కార్డ్స్ చూడు</button>
+        <button class="btn" type="button" onclick="drawSpread()">New Draw</button>
+      </div>
+    </header>
+
+    <div class="controls">
+      <button class="btn active" onclick="setSpread(1, this)">1-Card Daily</button>
+      <button class="btn" onclick="setSpread(3, this)">3-Card Spread</button>
+      <button class="btn" onclick="setSpread(9, this)">9-Card Karma</button>
+    </div>
+
+    <div class="board" id="board"></div>
+
+    <div class="panel" id="readingPanel">
+      <div class="muted">కార్డ్స్ మీద క్లిక్ చేసి మీ రీడింగ్ చూడండి.</div>
+    </div>
+
+    <div class="panel">
+      <strong>ఈ కార్డ్స్ గురించి ఇక్కడే ప్రశ్న అడగండి</strong>
+      <div class="quick-qs">
+        <button type="button" class="chip" onclick="askPreset('ఈ కార్డ్స్ నా కెరీర్ లేదా డబ్బు గురించి ఏం చెబుతున్నాయి?')">కెరీర్ / డబ్బు?</button>
+        <button type="button" class="chip" onclick="askPreset('ప్రేమ లేదా కుటుంబ విషయంలో ఏం జరుగుతుంది?')">ప్రేమ / కుటుంబం?</button>
+        <button type="button" class="chip" onclick="askPreset('నేను ఇప్పుడు ఏ జాగ్రత్త పడాలి?')">ఏం జాగ్రత్త పడాలి?</button>
+        <button type="button" class="chip" onclick="askPreset('నాకు తదుపరి అడుగు ఏంటి?')">తదుపరి అడుగు ఏంటి?</button>
+      </div>
+
+      <div class="chat-box" id="chatBox">
+        <div class="msg bot">నమస్కారం! ముందుగా పై కార్డ్స్ ఓపెన్ చేయండి. తర్వాత ఏ ప్రశ్న అడిగినా ఆ కార్డ్స్ ఆధారంగా ఇక్కడే సమాధానం ఇస్తాను.</div>
+      </div>
+
+      <form class="input-row" onsubmit="handleAsk(event)">
+        <input id="questionInput" placeholder="వచ్చిన కార్డ్స్‌పై మీ ప్రశ్న రాయండి..." />
+        <button class="btn gold" type="submit">అడగండి</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const DECK = [
+      {
+        te:'ద ఫూల్', en:'The Fool',
+        up:'కొత్త ప్రయాణం, ధైర్యం, స్వేచ్ఛ',
+        rev:'అజాగ్రత్త, ఆలోచించకుండా నిర్ణయం',
+        careerUp:'కొత్త ప్రాజెక్ట్ లేదా ఉద్యోగ ఆరంభానికి మంచి సమయం.',
+        careerRev:'పెద్ద పెట్టుబడుల ముందు మరొకసారి చెక్ చేయండి.',
+        loveUp:'కొత్త పరిచయం లేదా సంబంధంలో తాజాదనం వస్తుంది.',
+        loveRev:'భావోద్వేగాల్లో తొందరపాటు వద్దు.',
+        advice:'ధైర్యంగా అడుగు వేయండి, కానీ చిన్న జాగ్రత్త పాటించండి.'
+      },
+      {
+        te:'ద మెజీషియన్', en:'The Magician',
+        up:'నైపుణ్యం, ఆరంభ శక్తి, సంకల్పం',
+        rev:'మాయ, గందరగోళం, వృథా శక్తి',
+        careerUp:'మీ ప్రతిభను ఉపయోగించి మంచి ఫలితం పొందగలరు.',
+        careerRev:'మోసపూరిత హామీల పట్ల అప్రమత్తంగా ఉండండి.',
+        loveUp:'మాటలతో మరియు చర్యలతో సంబంధాన్ని బలపర్చుకోవచ్చు.',
+        loveRev:'స్పష్టత లేని మాటలు గందరగోళం పెంచుతాయి.',
+        advice:'మీ దగ్గర ఉన్న వనరులను సరిగ్గా వాడుకోండి.'
+      },
+      {
+        te:'హై ప్రీస్టెస్', en:'The High Priestess',
+        up:'అంతర్ దృష్టి, రహస్యం, నిశ్శబ్ద జ్ఞానం',
+        rev:'నిర్లక్ష్యం, దాచిన నిజం',
+        careerUp:'వెంటనే స్పందించకుండా పరిశీలించి నిర్ణయం తీసుకోండి.',
+        careerRev:'ముఖ్యమైన వివరాలు దాచి ఉండవచ్చు — జాగ్రత్త.',
+        loveUp:'మీ మనసు చెబుతున్న దాన్ని నమ్మండి.',
+        loveRev:'అపార్థాలు రాకుండా స్పష్టంగా మాట్లాడండి.',
+        advice:'నిశ్శబ్దంగా ఆలోచించి సరైన సమయం కోసం వేచి ఉండండి.'
+      },
+      {
+        te:'వీల్ ఆఫ్ ఫార్చూన్', en:'Wheel of Fortune',
+        up:'కర్మ మలుపు, అదృష్టం, కొత్త అవకాశం',
+        rev:'తాత్కాలిక కుదుపు, ఆలస్యం',
+        careerUp:'అనుకోని మంచి అవకాశం లేదా మార్పు రావచ్చు.',
+        careerRev:'కొంత ఆలస్యం ఉన్నా పరిస్థితి మారుతుంది.',
+        loveUp:'సంబంధంలో సానుకూల మలుపు కనిపిస్తోంది.',
+        loveRev:'పాత విషయాలను వదిలేస్తే శాంతి కలుగుతుంది.',
+        advice:'మార్పును అంగీకరించి ముందుకు సాగండి.'
+      },
+      {
+        te:'జస్టిస్', en:'Justice',
+        up:'న్యాయం, కర్మ ఫలం, సమతుల్యత',
+        rev:'అసమతుల్యత, జాప్యం',
+        careerUp:'మీ కష్టానికి తగిన ప్రతిఫలం లభిస్తుంది.',
+        careerRev:'నిర్ణయాల్లో నిష్పక్షపాతంగా ఉండటం అవసరం.',
+        loveUp:'పరస్పర గౌరవం ఉంటే సంబంధం స్థిరంగా ఉంటుంది.',
+        loveRev:'తప్పును ఒప్పుకుని సరిదిద్దుకుంటే మంచిది.',
+        advice:'నిజాయితీగా ఉండండి — కర్మ ఫలం ఎప్పుడూ న్యాయంగానే ఉంటుంది.'
+      },
+      {
+        te:'ద సన్', en:'The Sun',
+        up:'స్పష్టత, విజయం, ఆనందం',
+        rev:'తాత్కాలిక నీడ, ఆత్మవిశ్వాస లోపం',
+        careerUp:'విజయం, గుర్తింపు మరియు పురోగతి స్పష్టంగా ఉన్నాయి.',
+        careerRev:'చిన్న అడ్డంకులు తాత్కాలికమే, ధైర్యం కోల్పోవద్దు.',
+        loveUp:'ఆనందం, వెచ్చదనం, స్పష్టమైన అనుబంధం.',
+        loveRev:'చిన్న అంచనాలను సరిచేసుకుంటే సంతోషం వస్తుంది.',
+        advice:'పాజిటివ్‌గా ముందుకు వెళ్ళండి, ఫలితం అనుకూలంగా ఉంది.'
+      }
+    ];
+
+    const POSITIONS = {
+      1: ['ప్రస్తుత సందేశం'],
+      3: ['గతం', 'ప్రస్తుతం', 'భవిష్యత్తు'],
+      9: ['మూలం','కర్మ','అడ్డంకి','ఆధారం','గతం','సమీపం','స్వయం','ప్రభావం','ఫలితం']
+    };
+
+    let spreadCount = 1;
+    let drawn = [];
+
+    function setSpread(count, btn) {
+      spreadCount = count;
+      document.querySelectorAll('.controls .btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      drawSpread();
+    }
+
+    function drawSpread() {
+      drawn = POSITIONS[spreadCount].map(pos => {
+        const card = DECK[Math.floor(Math.random() * DECK.length)];
+        return { pos, ...card, reversed: Math.random() < 0.35, open: false };
+      });
+      renderBoard();
+      renderReading();
+    }
+
+    function renderBoard() {
+      document.getElementById('board').innerHTML = drawn.map((c, i) => `
+        <div class="tarot-card ${c.open ? 'revealed' : ''}" onclick="toggleCard(${i})">
+          <div class="pos">${c.pos}</div>
+          ${c.open ? `
+            <div>
+              <div class="name">${c.te}</div>
+              <div class="muted">${c.en}</div>
+            </div>
+            <span class="orient">${c.reversed ? 'Reversed' : 'Upright'}</span>
+          ` : `<div class="back-symbol">✦</div>`}
+        </div>
+      `).join('');
+    }
+
+    function toggleCard(i) {
+      drawn[i].open = !drawn[i].open;
+      renderBoard();
+      renderReading();
+    }
+
+    function revealAll() {
+      drawn.forEach(c => c.open = true);
+      renderBoard();
+      renderReading();
+    }
+
+    function renderReading() {
+      const opened = drawn.filter(c => c.open);
+      const panel = document.getElementById('readingPanel');
+      if (!opened.length) {
+        panel.innerHTML = '<div class="muted">ఏదైనా కార్డ్ మీద క్లిక్ చేసి చూడండి.</div>';
+        return;
+      }
+      panel.innerHTML = opened.map(c =>
+        `<p style="margin:6px 0"><strong>${c.pos} — ${c.te} (${c.reversed ? 'Reversed' : 'Upright'}):</strong> ${c.reversed ? c.rev : c.up}</p>`
+      ).join('');
+    }
+
+    function addMsg(text, who) {
+      const box = document.getElementById('chatBox');
+      const div = document.createElement('div');
+      div.className = `msg ${who}`;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function buildAnswer(question) {
+      const opened = drawn.filter(c => c.open);
+      if (!opened.length) {
+        return 'ముందుగా పైన ఉన్న కార్డ్స్‌లో కనీసం ఒక కార్డ్ ఓపెన్ చేయండి — అప్పుడే ఆ కార్డ్ ఆధారంగా జవాబు చెప్పగలను.';
+      }
+      const q = question.toLowerCase();
+      const lines = opened.map(c => {
+        const state = c.reversed ? 'Reversed' : 'Upright';
+        if (q.includes('కెరీర్') || q.includes('డబ్బు') || q.includes('career') || q.includes('money')) {
+          return `${c.pos} (${c.te} - ${state}): ${c.reversed ? c.careerRev : c.careerUp}`;
+        }
+        if (q.includes('ప్రేమ') || q.includes('కుటుంబ') || q.includes('పెళ్లి') || q.includes('love')) {
+          return `${c.pos} (${c.te} - ${state}): ${c.reversed ? c.loveRev : c.loveUp}`;
+        }
+        if (q.includes('జాగ్రత్త') || q.includes('తదుపరి') || q.includes('అడుగు') || q.includes('advice')) {
+          return `${c.pos} (${c.te} - ${state}): ${c.advice}`;
+        }
+        return `${c.pos} (${c.te} - ${state}): ${c.reversed ? c.rev : c.up}. సూచన: ${c.advice}`;
+      });
+      return lines.join(' | ');
+    }
+
+    function askPreset(text) {
+      addMsg(text, 'user');
+      addMsg(buildAnswer(text), 'bot');
+    }
+
+    function handleAsk(e) {
+      e.preventDefault();
+      const input = document.getElementById('questionInput');
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+      addMsg(q, 'user');
+      addMsg(buildAnswer(q), 'bot');
+    }
+
+    drawSpread();
+  </script>
+</body>
+</html>
