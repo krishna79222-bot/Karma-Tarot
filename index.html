@@ -72,7 +72,6 @@
       background:#f4ebd2;border:5px solid #e7dcc0;overflow:hidden;
       box-shadow:inset 0 0 0 1.5px #222,0 8px 20px rgba(0,0,0,.45);
     }
-    .rw-frame.rev canvas{transform:rotate(180deg)}
     .rw-frame canvas{width:100%;height:100%;display:block}
     .meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
     .orient{font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(139,92,246,.35);color:#ede9fe}
@@ -278,6 +277,12 @@
       }
 
       const card=c.card;
+      ctx.save();
+      if(c.reversed){
+        ctx.translate(w, h);
+        ctx.rotate(Math.PI);
+      }
+
       ctx.fillStyle='#f3ead2'; ctx.fillRect(0,0,w,h);
       ctx.strokeStyle='#23190f'; ctx.lineWidth=4; ctx.strokeRect(8,8,w-16,h-16);
       ctx.fillStyle='#23190f'; ctx.font='bold 18px serif'; ctx.textAlign='center';
@@ -308,6 +313,7 @@
       ctx.fillStyle='#23190f'; ctx.fillRect(14, h-46, w-28, 32);
       ctx.fillStyle='#fde68a'; ctx.font='bold 15px sans-serif'; ctx.textAlign='center';
       ctx.fillText(card[lang], w/2, h-25);
+      ctx.restore();
     }
 
     function renderBoard(){
@@ -315,7 +321,7 @@
       board.innerHTML=cards.map((c,i)=>`
         <div class="tarot-card ${!unlocked?'locked':''}" onclick="flipCard(${i})">
           <div class="pos">${c.pos}</div>
-          <div class="rw-frame ${c.open&&c.reversed?'rev':''}">
+          <div class="rw-frame">
             <canvas id="c-${i}" width="260" height="410"></canvas>
           </div>
           ${c.open ? `<div class="meta"><strong>${c.card[lang]}</strong><span class="orient">${c.reversed?'Reversed':'Upright'}</span></div>` : `<div class="muted">${unlocked?'ఓపెన్ చేయడానికి టచ్ చేయండి':'ముందు ప్రశ్న అడగండి'}</div>`}
@@ -326,7 +332,7 @@
 
     function detectTopicVerdict(q, revCount, isSecondAnswer){
       const t=normalizeQ(q);
-      const isWorkers=/మనుషులు|వర్క్|లేబర్|కూలీ|టీమ్|దొరుకుతారా|worker|workers|labor|labour|crew|team/.test(t);
+      const isWorkers=/మనుషులు|వర్క్|వర్కర్లు|లేబర్|కూలీ|టీమ్|దొరుకుతారా|worker|workers|labor|labour|crew|team/.test(t);
       const isMarriage=/marriage|marry|wedding|మ్యారేజ్|పెళ్లి|వివాహం|शादी|विवाह/.test(t);
       const isJob=/job|career|work|ఉద్యోగం|జాబ్|పని|नौकरी|काम/.test(t);
       const isMoney=/money|business|loan|వ్యాపారం|డబ్బు|లాభం|पैसा|व्यापार/.test(t);
@@ -350,7 +356,7 @@
       }
       if(lang==='hi'){
         if(isWorkers) return isSecondAnswer
-          ? 'दूसरा उत्तर: अपने পরিচিত लोगों से पहले ही समय पक्का कर लें।'
+          ? 'दूसरा उत्तर: अपने परिचित लोगों से पहले ही समय पक्का कर लें।'
           : 'पहला उत्तर: काम के लिए लोग/सहयोग मिलने के अच्छे संकेत हैं।';
         if(isMarriage) return isSecondAnswer
           ? 'दूसरा उत्तर: अभी अंतिम निर्णय रोकें और परिवार से स्पष्ट बात करें।'
@@ -509,7 +515,9 @@
       c.open=true; renderBoard(); updateStep();
       if(cards.every(x=>x.open)){
         const syn=buildFullSynthesis();
-        document.getElementById('readingPanel').innerHTML=`<div class="synthesis-box">${syn.html}</div>`;
+        const rp=document.getElementById('readingPanel');
+        rp.innerHTML=`<div class="synthesis-box">${syn.html}</div>`;
+        rp.scrollIntoView({behavior:'smooth',block:'nearest'});
         addMsg(syn.voice,'bot');
       }
     }
@@ -565,4 +573,3 @@
   </script>
 </body>
 </html>
-
