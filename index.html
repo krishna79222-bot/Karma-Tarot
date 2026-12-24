@@ -126,7 +126,7 @@
 
       <form class="question-box" onsubmit="submitQuestion(event)">
         <button type="button" class="icon-btn" onclick="startVoiceInput()">🎤</button>
-        <input id="questionInput" placeholder="మీ ప్రశ్న రాయండి (ఉదా: నా కొడుకు మ్యారేజ్ ఓకే అవుతదా?)..." required />
+        <input id="questionInput" placeholder="మీ ప్రశ్న రాయండి (ఉదా: రేపు వర్క్‌కు మనుషులు దొరుకుతారా?)..." required />
         <button class="btn gold" type="submit" id="drawBtn">ప్రశ్న అడగండి</button>
         <button type="button" class="icon-btn" onclick="speakLast()">🔊</button>
       </form>
@@ -326,39 +326,62 @@
 
     function detectTopicVerdict(q, revCount, isSecondAnswer){
       const t=normalizeQ(q);
+      const isWorkers=/మనుషులు|వర్క్|లేబర్|కూలీ|టీమ్|దొరుకుతారా|worker|workers|labor|labour|crew|team/.test(t);
       const isMarriage=/marriage|marry|wedding|మ్యారేజ్|పెళ్లి|వివాహం|शादी|विवाह/.test(t);
       const isJob=/job|career|work|ఉద్యోగం|జాబ్|పని|नौकरी|काम/.test(t);
       const isMoney=/money|business|loan|వ్యాపారం|డబ్బు|లాభం|पैसा|व्यापार/.test(t);
 
       if(lang==='en'){
-        if(isSecondAnswer) return revCount>=2 ? '2nd Answer (Action): Hold off on final commitments; clarify family terms first.' : '2nd Answer (Action): Proceed with open communication and mutual agreement.';
-        if(isMarriage) return revCount>=2 ? '1st Answer: Marriage talks face delays/hesitation right now.' : '1st Answer: Positive sign for marriage alignment with family support.';
-        if(isJob) return revCount>=2 ? '1st Answer: Career move needs patience.' : '1st Answer: Good momentum for career growth.';
-        if(isMoney) return revCount>=2 ? '1st Answer: Protect cash flow before investing.' : '1st Answer: Steady financial return is supported.';
-        return revCount>=2 ? '1st Answer: Pause and resolve obstacles first.' : '1st Answer: Overall trend supports moving forward.';
+        if(isWorkers) return isSecondAnswer
+          ? '2nd Answer: Call your regular crew directly and confirm arrival time early.'
+          : '1st Answer: Good chance of getting workers/support; coordinate clearly.';
+        if(isMarriage) return isSecondAnswer
+          ? '2nd Answer: Hold off on final commitments; clarify family terms first.'
+          : (revCount>=2 ? '1st Answer: Marriage talks face delays/hesitation right now.' : '1st Answer: Positive sign for marriage alignment with family support.');
+        if(isJob) return isSecondAnswer
+          ? '2nd Answer: Verify role terms before switching.'
+          : (revCount>=2 ? '1st Answer: Career move needs patience.' : '1st Answer: Good momentum for career growth.');
+        if(isMoney) return isSecondAnswer
+          ? '2nd Answer: Keep a safety buffer before committing funds.'
+          : (revCount>=2 ? '1st Answer: Protect cash flow before investing.' : '1st Answer: Steady financial return is supported.');
+        return isSecondAnswer
+          ? '2nd Answer: Take a measured step after checking details.'
+          : (revCount>=2 ? '1st Answer: Pause and resolve obstacles first.' : '1st Answer: Overall trend supports moving forward.');
       }
       if(lang==='hi'){
-        if(isSecondAnswer) return revCount>=2 ? 'दूसरा उत्तर: अभी अंतिम निर्णय रोकें और परिवार से स्पष्ट बात करें।' : 'दूसरा उत्तर: स्पष्ट संवाद और आपसी सहमति से आगे बढ़ें।';
-        if(isMarriage) return revCount>=2 ? 'पहला उत्तर: विवाह के विषय में अभी देरी/संकोच है।' : 'पहला उत्तर: विवाह के लिए सकारात्मक संकेत है।';
-        return revCount>=2 ? 'पहला उत्तर: रुककर अड़चनें दूर करें।' : 'पहला उत्तर: आगे बढ़ने का सकारात्मक संकेत है।';
+        if(isWorkers) return isSecondAnswer
+          ? 'दूसरा उत्तर: अपने পরিচিত लोगों से पहले ही समय पक्का कर लें।'
+          : 'पहला उत्तर: काम के लिए लोग/सहयोग मिलने के अच्छे संकेत हैं।';
+        if(isMarriage) return isSecondAnswer
+          ? 'दूसरा उत्तर: अभी अंतिम निर्णय रोकें और परिवार से स्पष्ट बात करें।'
+          : (revCount>=2 ? 'पहला उत्तर: विवाह के विषय में अभी देरी/संकोच है।' : 'पहला उत्तर: विवाह के लिए सकारात्मक संकेत है।');
+        return isSecondAnswer
+          ? 'दूसरा उत्तर: स्पष्ट संवाद और आपसी सहमति से आगे बढ़ें।'
+          : (revCount>=2 ? 'पहला उत्तर: रुककर अड़चनें दूर करें।' : 'पहला उत्तर: आगे बढ़ने का सकारात्मक संकेत है।');
       }
-      if(isSecondAnswer){
-        return revCount>=2
+      if(isWorkers){
+        return isSecondAnswer
+          ? '2వ సమాధానం (పరిష్కారం): మీకు తెలిసిన మనుషులు/టీమ్‌కి ఇప్పుడే కాల్ చేసి టైమింగ్ కన్ఫర్మ్ చేసుకోండి; ఉదయం ఆలస్యం కాకుండా ప్లాన్ చేయండి.'
+          : '1వ సమాధానం: రేపు వర్క్‌కు మనుషులు దొరికే అవకాశం ఉంది. టీమ్ సపోర్ట్, వేగమైన కదలిక కనిపిస్తున్నాయి.';
+      }
+      if(isMarriage){
+        return isSecondAnswer
           ? '2వ సమాధానం (పరిష్కారం): తొందరపడి తుది నిర్ణయం తీసుకోకుండా, కుటుంబాల మధ్య ఉన్న సందేహాలు/షరతులు స్పష్టంగా మాట్లాడి తేల్చుకోండి.'
-          : '2వ సమాధానం (పరిష్కారం): బహిరంగ సంభాషణ, ఇరువైపుల సమ్మతితో అడుగు వేస్తే శుభ ఫలితం వస్తుంది.';
+          : (revCount>=2 ? '1వ సమాధానం: ఈ పెళ్లి/సంబంధం విషయంలో ప్రస్తుతానికి ఆలస్యాలు, సందేహాలు ఉన్నాయి.' : '1వ సమాధానం: ఈ పెళ్లి/సంబంధం వైపు సానుకూల సంకేతం ఉంది.');
       }
-      if(isMarriage) return revCount>=2
-        ? '1వ సమాధానం: ఈ పెళ్లి/సంబంధం విషయంలో ప్రస్తుతానికి ఆలస్యాలు, సందేహాలు ఉన్నాయి.'
-        : '1వ సమాధానం: ఈ పెళ్లి/సంబంధం వైపు సానుకూల సంకేతం ఉంది.';
-      if(isJob) return revCount>=2
-        ? '1వ సమాధానం: ఉద్యోగ/కెరీర్ మార్పులో తొందరపడవద్దు.'
-        : '1వ సమాధానం: ఉద్యోగ/వృత్తి పరంగా మంచి అవకాశం కనిపిస్తోంది.';
-      if(isMoney) return revCount>=2
-        ? '1వ సమాధానం: ఆర్థికంగా జాగ్రత్త అవసరం.'
-        : '1వ సమాధానం: క్రమశిక్షణతో ముందుకెళ్తే ఆర్థిక ఫలితం అనుకూలంగా ఉంటుంది.';
-      return revCount>=2
-        ? '1వ సమాధానం: గతం, ప్రస్తుతం, భవిష్యత్తులో అడ్డంకులు/ఆలస్యాలు ఉన్నాయి.'
-        : '1వ సమాధానం: గతం, ప్రస్తుతం, భవిష్యత్తు కలిసి ముందుకు సాగే సూచన ఇస్తున్నాయి.';
+      if(isJob){
+        return isSecondAnswer
+          ? '2వ సమాధానం (పరిష్కారం): షరతులు, బాధ్యతలు పూర్తిగా నిర్ధారించుకున్న తర్వాతే అడుగు వేయండి.'
+          : (revCount>=2 ? '1వ సమాధానం: ఉద్యోగ/కెరీర్ మార్పులో తొందరపడవద్దు.' : '1వ సమాధానం: ఉద్యోగ/వృత్తి పరంగా మంచి అవకాశం కనిపిస్తోంది.');
+      }
+      if(isMoney){
+        return isSecondAnswer
+          ? '2వ సమాధానం (పరిష్కారం): రిజర్వ్ నిల్వ ఉంచుకుని, దశలవారీగా ఖర్చు/పెట్టుబడి పెట్టండి.'
+          : (revCount>=2 ? '1వ సమాధానం: ఆర్థికంగా జాగ్రత్త అవసరం.' : '1వ సమాధానం: క్రమశిక్షణతో ముందుకెళ్తే ఆర్థిక ఫలితం అనుకూలంగా ఉంటుంది.');
+      }
+      return isSecondAnswer
+        ? '2వ సమాధానం (పరిష్కారం): వివరాలను మరోసారి పరిశీలించి స్పష్టతతో ముందుకు వెళ్లండి.'
+        : (revCount>=2 ? '1వ సమాధానం: గతం, ప్రస్తుతం, భవిష్యత్తులో అడ్డంకులు/ఆలస్యాలు ఉన్నాయి.' : '1వ సమాధానం: గతం, ప్రస్తుతం, భవిష్యత్తు కలిసి ముందుకు సాగే సూచన ఇస్తున్నాయి.');
     }
 
     function buildFullSynthesis(){
@@ -393,7 +416,7 @@
       return {
         html:`<div><strong>ప్రశ్న:</strong> "${lockedQuestion}" (సమాధానం ${answerCount}/${MAX_ANSWERS_PER_QUESTION})</div>
               <div><strong>గతం:</strong> ${p.card.te} (${p.reversed?'Reversed':'Upright'}) — ${pM}</div>
-              <div><strong>ప్రస్తుతం:</strong> ${pr.card.te} (${pr.reversed?'Reversed':'Upright'}) — ${prM}</div>
+              <div><strong>ప్రస్తుతం:</strong> ${pr.card.te} (${p.reversed?'Reversed':'Upright'}) — ${pM}</div>
               <div><strong>భవిష్యత్తు:</strong> ${f.card.te} (${f.reversed?'Reversed':'Upright'}) — ${fM}</div>
               <div class="final-verdict">${verdict}</div>`,
         voice:`${verdict}`
