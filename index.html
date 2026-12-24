@@ -152,9 +152,12 @@
 
     const UI = {
       te: {
+        title:'కర్మ టారోట్ • Karma Tarot',
+        sub:'KK Creations by Krishna Kumar • తెలుగు • English • हिंदी',
+        welcome:'వెల్కమ్ కర్మా టారోట్! మీ భవిష్యత్తు గురించి తెలుసుకోవడానికి మూడు కార్డ్స్ తీయండి.',
         step1:'Step 1: ప్రశ్న అడగండి', step2:'Step 2: 3 కార్డ్స్ ఓపెన్ చేయండి', step3:'Step 3: ఫాలో-అప్ ప్రశ్నలు అడగొచ్చు',
         prepare:'3 కార్డ్స్ తీయడానికి సిద్ధం', reset:'కొత్తగా మొదలు',
-        hint1:'ప్రశ్న చెప్పండి లేదా "3 కార్డ్స్ తీయడానికి సిద్ధం" నొక్కండి. "సరే, తీయండి" వచ్చాక 3 కార్డ్స్ ఓపెన్ చేయండి.',
+        hint1:'వెల్కమ్ కర్మా టారోట్! మీ భవిష్యత్తు గురించి తెలుసుకోవడానికి మూడు కార్డ్స్ తీయండి. ముందుగా ప్రశ్న చెప్పండి లేదా "3 కార్డ్స్ తీయడానికి సిద్ధం" నొక్కండి.',
         hint2:'గతం, ప్రస్తుతం, భవిష్యత్తు కార్డ్స్ క్లిక్ చేసి ఓపెన్ చేయండి.',
         hint3:'ఇదే 3 కార్డ్స్ ఆధారంగా తదుపరి ప్రశ్నలు అడగొచ్చు. కొత్త కార్డ్స్ కావాలంటే "కొత్తగా మొదలు" నొక్కండి.',
         goDraw:'సరే, తీయండి! ఇప్పుడు మీ 3 కార్డ్స్ వరుసగా ఓపెన్ చేయండి.',
@@ -167,9 +170,12 @@
         strictMsg:'ఈ రీడింగ్ పూర్తయింది. కొత్త ప్రశ్న కోసం "కొత్తగా మొదలు" నొక్కండి.'
       },
       en: {
+        title:'Karma Tarot • కర్మ టారోట్',
+        sub:'KK Creations by Krishna Kumar • తెలుగు • English • हिंदी',
+        welcome:'Welcome to Karma Tarot! Draw three cards to know your future.',
         step1:'Step 1: Ask Question', step2:'Step 2: Flip 3 Cards', step3:'Step 3: Ask Follow-ups',
         prepare:'Ready to Draw 3 Cards', reset:'Reset',
-        hint1:'Ask a question or tap "Ready to Draw 3 Cards". Flip all 3 cards after "Okay, draw".',
+        hint1:'Welcome to Karma Tarot! Draw three cards to know your future. Ask a question or tap "Ready to Draw 3 Cards".',
         hint2:'Tap Past, Present, and Future cards to open them.',
         hint3:'Ask follow-up questions on these same 3 cards. Tap Reset for a fresh draw.',
         goDraw:'Okay, draw! Flip your 3 cards now.',
@@ -182,9 +188,12 @@
         strictMsg:'This reading is complete. Tap Reset for a new question.'
       },
       hi: {
+        title:'कर्म टैरो • Karma Tarot',
+        sub:'KK Creations by Krishna Kumar • తెలుగు • English • हिंदी',
+        welcome:'वेलकम कर्मा टैरो! अपना भविष्य जानने के लिए तीन कार्ड निकालें।',
         step1:'Step 1: प्रश्न पूछें', step2:'Step 2: 3 कार्ड खोलें', step3:'Step 3: फ़ॉलो-अप पूछें',
         prepare:'3 कार्ड निकालने के लिए तैयार', reset:'रीसेट',
-        hint1:'प्रश्न पूछें या "3 कार्ड निकालने के लिए तैयार" दबाएं। "ठीक है, निकालिए" आने पर 3 कार्ड खोलें।',
+        hint1:'वेलकम कर्मा टैरो! अपना भविष्य जानने के लिए तीन कार्ड निकालें। पहले प्रश्न पूछें या "3 कार्ड निकालने के लिए तैयार" दबाएं।',
         hint2:'Past, Present और Future कार्ड खोलें।',
         hint3:'इन्हीं 3 कार्ड पर आगे के सवाल पूछें। नए कार्ड के लिए रीसेट दबाएं।',
         goDraw:'ठीक है, निकालिए! अब अपने 3 कार्ड खोलें।',
@@ -214,7 +223,7 @@
       return `<svg viewBox="0 0 240 320" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="320" fill="#1b1238"/><rect x="10" y="10" width="220" height="300" rx="14" fill="none" stroke="#f59e0b" stroke-width="2.5"/><circle cx="120" cy="145" r="56" fill="none" stroke="#fde68a" stroke-width="2.5"/><text x="120" y="160" text-anchor="middle" font-size="42" fill="#fde047">${id==='wheel'?'☸':'✦'}</text><text x="120" y="282" text-anchor="middle" font-size="14" fill="#fde68a">${title}</text></svg>`;
     }
 
-    let lang='te', unlocked=false, cards=[], lastBotText='', deferredInstall=null;
+    let lang='te', unlocked=false, cards=[], lastBotText='', deferredInstall=null, welcomeSpokenOnce=false;
 
     function shuffleCards(){
       const pool=[...DECK].sort(()=>Math.random()-0.5).slice(0,3);
@@ -223,8 +232,11 @@
 
     function setLang(l){
       lang=l;
+      document.documentElement.lang=l;
       ['te','en','hi'].forEach(k=>document.getElementById('lang-'+k).classList.toggle('active',k===l));
       const u=UI[l];
+      document.getElementById('appTitle').textContent=u.title;
+      document.getElementById('appSub').textContent=u.sub;
       document.getElementById('prepareBtn').textContent=u.prepare;
       document.getElementById('resetBtn').textContent=u.reset;
       document.getElementById('qaTitle').textContent=u.qaTitle;
@@ -232,7 +244,14 @@
       document.getElementById('askBtn').textContent=u.ask;
       document.getElementById('questionInput').placeholder=u.ph;
       cards=cards.map((c,i)=>({...c,pos:u.pos[i]}));
-      updateStepUI(); renderBoard();
+      updateStepUI();
+      renderBoard();
+      if(!unlocked) showWelcomeBanner();
+    }
+
+    function showWelcomeBanner(){
+      document.getElementById('readingPanel').innerHTML=
+        `<div class="synthesis-box"><strong>Karma Tarot</strong> — ${UI[lang].welcome}</div>`;
     }
 
     function updateStepUI(){
@@ -255,16 +274,26 @@
 
     function combinedStory(){
       const [p,pr,f]=cards;
-      const pT=p.reversed?p.card.r[lang]:p.card.u[lang], prT=pr.reversed?pr.card.r[lang]:pr.card.u[lang], fT=f.reversed?f.card.r[lang]:f.card.u[lang];
-      if(lang==='en') return `Past (${p.card.n.en}: ${pT}) → Present (${pr.card.n.en}: ${prT}) → Future (${f.card.n.en}: ${fT}).`;
-      if(lang==='hi') return `भूत (${p.card.n.hi}: ${pT}) → वर्तमान (${pr.card.n.hi}: ${prT}) → भविष्य (${f.card.n.hi}: ${fT}).`;
-      return `గతం (${p.card.n.te}: ${pT}) → ప్రస్తుతం (${pr.card.n.te}: ${prT}) → భవిష్యత్తు (${f.card.n.te}: ${fT}).`;
+      const pRev=p.reversed, prRev=pr.reversed, fRev=f.reversed;
+      if(lang==='en'){
+        const tone=(pRev||prRev||fRev)?'mixed karma — pause before acting':'aligned flow — steady progress';
+        return `Your 3-card story (${p.card.n.en}, ${pr.card.n.en}, ${f.card.n.en}) shows a ${tone}. What started as ${pRev?p.card.r.en:p.card.u.en} now centers on ${prRev?pr.card.r.en:pr.card.u.en}, pointing toward ${fRev?f.card.r.en:f.card.u.en}.`;
+      }
+      if(lang==='hi'){
+        const tone=(pRev||prRev||fRev)?'मिश्रित कर्म — कदम सोचकर उठाएं':'अनुकूल प्रवाह — स्थिर प्रगति';
+        return `तीनों कार्ड (${p.card.n.hi}, ${pr.card.n.hi}, ${f.card.n.hi}) का सार ${tone} है। जो ${pRev?p.card.r.hi:p.card.u.hi} से शुरू हुआ, वह अब ${prRev?pr.card.r.hi:pr.card.u.hi} पर है और आगे ${fRev?f.card.r.hi:f.card.u.hi} की ओर जाता है।`;
+      }
+      const tone=(pRev||prRev||fRev)?'మిశ్రమ కర్మ — తొందరపడకుండా ఆలోచించి అడుగు వేయండి':'అనుకూల ప్రవాహం — స్థిరమైన పురోగతి';
+      return `ఈ మూడు కార్డ్స్ (${p.card.n.te}, ${pr.card.n.te}, ${f.card.n.te}) కలిపి ${tone} సూచిస్తున్నాయి. గతంలో ${pRev?p.card.r.te:p.card.u.te} గా మొదలైన విషయం, ఇప్పుడు ${prRev?pr.card.r.te:pr.card.u.te} దశలో ఉండి, ముందుకు ${fRev?f.card.r.te:f.card.u.te} వైపు తీసుకెళ్తోంది.`;
     }
 
-    function addMsg(text,who){
+    function addMsg(text,who,allowSpeak=true){
       const box=document.getElementById('chatBox'), el=document.createElement('div');
       el.className=`msg ${who}`; el.textContent=text; box.appendChild(el); box.scrollTop=box.scrollHeight;
-      if(who==='bot'){ lastBotText=text; if(document.getElementById('autoSpeak').checked) speakText(text); }
+      if(who==='bot'){
+        lastBotText=text;
+        if(allowSpeak && document.getElementById('autoSpeak').checked) speakText(text);
+      }
     }
 
     function speakText(text){
@@ -297,7 +326,7 @@
     function handleAsk(e){
       e.preventDefault();
       const inp=document.getElementById('questionInput'), q=inp.value.trim();
-      if(!q) return; inp.value=''; addMsg(q,'user');
+      if(!q) return; inp.value=''; addMsg(q,'user',false);
 
       const allOpen=cards.length===3 && cards.every(c=>c.open);
       if(!unlocked){
@@ -326,11 +355,18 @@
     }
 
     function resetSession(){
-      unlocked=false; shuffleCards();
-      document.getElementById('readingPanel').innerHTML='';
+      unlocked=false; welcomeSpokenOnce=false; shuffleCards();
       document.getElementById('chatBox').innerHTML='';
-      updateStepUI(); renderBoard(); addMsg(UI[lang].hint1,'bot');
+      updateStepUI(); renderBoard(); showWelcomeBanner();
+      addMsg(UI[lang].welcome,'bot',false);
     }
+
+    document.addEventListener('pointerdown',()=>{
+      if(!welcomeSpokenOnce && !unlocked && lastBotText){
+        welcomeSpokenOnce=true;
+        if(document.getElementById('autoSpeak').checked) speakText(lastBotText);
+      }
+    },{once:true});
 
     window.addEventListener('beforeinstallprompt',(e)=>{ e.preventDefault(); deferredInstall=e; });
     document.getElementById('installAppBtn').addEventListener('click',async()=>{
@@ -343,5 +379,3 @@
   </script>
 </body>
 </html>
-
-   
