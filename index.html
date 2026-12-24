@@ -1,5 +1,5 @@
 
- <!doctype html>
+<!doctype html>
 <html lang="te">
 <head>
   <meta charset="utf-8" />
@@ -49,9 +49,7 @@
       font-size:12px;font-weight:800;background:rgba(245,158,11,.18);color:var(--gold2);
       border:1px solid rgba(245,158,11,.45);
     }
-    .question-box{
-      display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap;
-    }
+    .question-box{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
     .question-box input{
       flex:1;min-width:220px;background:#0e0a1d;color:var(--text);
       border:1.5px solid rgba(245,158,11,.5);border-radius:12px;padding:12px 14px;font-size:14.5px;
@@ -105,7 +103,7 @@
         <div>
           <div class="brand-title">KK Creations by Krishna Kumar</div>
           <h1 id="appTitle">కర్మ టారోట్ • Karma Tarot (78 Cards)</h1>
-          <div class="muted" id="appSub">Ask First → Draw 3 Cards → Combined Meaning</div>
+          <div class="muted" id="appSub">1 Question → 2 Answers Max • Telugu • English • हिंदी</div>
         </div>
       </div>
 
@@ -120,13 +118,16 @@
     <div class="panel">
       <div class="row" style="justify-content:space-between">
         <span class="step-badge" id="stepBadge">Step 1: ముందుగా మీ ప్రశ్న అడగండి</span>
-        <button class="btn" id="resetBtn" type="button" onclick="resetSession()">కొత్తగా మొదలు</button>
+        <div class="row">
+          <span class="muted" id="qQuota">సమాధానాలు: 0 / 2</span>
+          <button class="btn" id="resetBtn" type="button" onclick="resetSession()">కొత్త 3 కార్డ్స్ తీయండి</button>
+        </div>
       </div>
 
-      <form class="question-box" onsubmit="submitQuestionAndDraw(event)">
+      <form class="question-box" onsubmit="submitQuestion(event)">
         <button type="button" class="icon-btn" onclick="startVoiceInput()">🎤</button>
-        <input id="questionInput" placeholder="మీ ప్రశ్నను ఇక్కడ రాయండి (ఉదా: నా ఉద్యోగం / వ్యాపారం ఎలా ఉంటుంది?)..." required />
-        <button class="btn gold" type="submit" id="drawBtn">ప్రశ్న అడిగి 3 కార్డ్స్ తీయండి</button>
+        <input id="questionInput" placeholder="మీ ప్రశ్న రాయండి (ఉదా: నా కొడుకు మ్యారేజ్ ఓకే అవుతదా?)..." required />
+        <button class="btn gold" type="submit" id="drawBtn">ప్రశ్న అడగండి</button>
         <button type="button" class="icon-btn" onclick="speakLast()">🔊</button>
       </form>
 
@@ -148,36 +149,38 @@
   </div>
 
   <script>
+    const MAX_ANSWERS_PER_QUESTION = 2;
+
     const MAJOR = [
-      ['0','The Fool','ద ఫూల్','द फूल','కొత్త ఆరంభం','New start','नई शुरुआत','ఆలస్యం','Delay','देरी','#7ec8e3','#f6e27f'],
-      ['I','The Magician','ద మెజీషియన్','द मैजिशियन','నైపుణ్యం','Skill','कौशल','గందరగోళం','Confusion','भ्रम','#f4b41a','#d9534f'],
-      ['II','The High Priestess','హై ప్రీస్టెస్','हाई प्रीस्टेस','అంతర్ దృష్టి','Intuition','अंतर्ज्ञान','దాచిన నిజం','Hidden truth','छिपा सच','#4a6fa5','#c9d6df'],
-      ['III','The Empress','ద ఎంప్రెస్','द एम्प्रेस','సమృద్ధి','Abundance','समृद्धि','అతి జాగ్రత్త','Overgiving','अधिक चिंता','#6b9e78','#f7d08a'],
-      ['IV','The Emperor','ద ఎంపరర్','द एम्परर','నియంత్రణ','Authority','अनुशासन','మొండితనం','Rigidity','कठोरता','#b83b3b','#f2b84b'],
-      ['V','The Hierophant','హైరోఫంట్','हाइरोफैंट','మార్గదర్శనం','Tradition','मार्गदर्शन','#8c6d46','#f3d28a','#8c6d46'],
-      ['VI','The Lovers','ద లవర్స్','द लवर्स','ఎంపిక & బంధం','Choice & bond','चयन व संबंध','#d97b93','#f7d6e0','#d97b93'],
-      ['VII','The Chariot','ద చారియట్','द चैरियट','విజయ గమనం','Victory drive','विजय गति','#3d5a80','#98c1d9','#3d5a80'],
-      ['VIII','Strength','స్ట్రెంత్','स्ट्रेंथ','ధైర్యం & ఓపిక','Inner strength','आंतरिक बल','#d48c46','#f7d08a','#d48c46'],
-      ['IX','The Hermit','ద హెర్మిట్','द हर्मिट','ఆత్మశోధన','Introspection','आत्मचिंतन','#5c677d','#ffd166','#5c677d'],
-      ['X','Wheel of Fortune','వీల్ ఆఫ్ ఫార్చూన్','व्हील ऑफ फॉर्च्यून','కర్మ మలుపు','Karma turn','कर्म मोड़','#3a2e68','#f59e0b','#3a2e68'],
-      ['XI','Justice','జస్టిస్','जस्टिस','న్యాయం','Balance','न्याय','#2d6a4f','#d8f3dc','#2d6a4f'],
-      ['XII','The Hanged Man','హ్యాంగ్డ్ మ్యాన్','हैंग्ड मैन','కొత్త దృష్టి','New view','नया दृष्टिकोण','#5e548e','#e0fbfc','#5e548e'],
-      ['XIII','Death','డెత్','डेత్','ముగింపు & మార్పు','Transformation','परिवर्तन','#343a40','#ced4da','#343a40'],
-      ['XIV','Temperance','టెంపరెన్స్','टेम्परेंस','సమతుల్యత','Harmony','संतुलन','#4ea8de','#caf0f8','#4ea8de'],
-      ['XV','The Devil','ద డెవిల్','द डेविल','బంధనాలు','Attachment','बंधन','#6a040f','#f48c06','#6a040f'],
-      ['XVI','The Tower','ద టవర్','द टॉवर','ఆకస్మిక మార్పు','Sudden shift','अचानक बदलाव','#2b2d42','#ef233c','#2b2d42'],
-      ['XVII','The Star','ద స్టార్','द स्टार','ఆశ & శాంతి','Hope & calm','आशा व शांति','#1d3557','#a8dadc','#1d3557'],
-      ['XVIII','The Moon','ద మూన్','द मून','భ్రమ & కలలు','Illusion','भ्रम','#24194d','#e2d4f0','#24194d'],
-      ['XIX','The Sun','ద సన్','द सन','స్పష్టత & విజయం','Success','सफलता','#f4a261','#ffe66d','#f4a261'],
-      ['XX','Judgement','జడ్జ్‌మెంట్','जजमेंट','మేల్కొలుపు','Awakening','जागृति','#457b9d','#f1faee','#457b9d'],
-      ['XXI','The World','ద వరల్డ్','द वर्ड','పూర్తిత','Completion','पूर्णता','#2b9348','#d8f3dc','#2b9348']
+      ['0','The Fool','ద ఫూల్','द फूल','కొత్త ఆరంభం','New start','नई शुरुआत','ఆలస్యం','Delay','देरी','#7ec8e3','#9a3412'],
+      ['I','The Magician','ద మెజీషియన్','द मैजिशियन','నైపుణ్యం','Skill','कौशल','గందరగోళం','Confusion','भ्रम','#f4b41a','#7c2d12'],
+      ['II','The High Priestess','హై ప్రీస్టెస్','हाई प्रीस्टेस','అంతర్ దృష్టి','Intuition','अंतर्ज्ञान','దాచిన నిజం','Hidden truth','छिपा सच','#4a6fa5','#1e3a8a'],
+      ['III','The Empress','ద ఎంప్రెస్','द एम्प्रेस','సమృద్ధి & కుటుంబ వృద్ధి','Abundance & family','समृद्धि','అతి జాగ్రత్త','Overgiving','अधिक चिंता','#6b9e78','#14532d'],
+      ['IV','The Emperor','ద ఎంపరర్','द एम्परर','నియంత్రణ & స్థిరత్వం','Authority','अनुशासन','మొండితనం','Rigidity','कठोरता','#b83b3b','#7f1d1d'],
+      ['V','The Hierophant','హైరోఫంట్','हाइरोफैंट','సంప్రదాయం & ఆశీర్వాదం','Tradition & blessing','मार्गदर्शन','పాత ఆలోచనలు','Resistance','विरोध','#8c6d46','#451a03'],
+      ['VI','The Lovers','ద లవర్స్','द लवर्स','ఎంపిక & వివాహ బంధం','Choice & union','चयन व संबंध','#d97b93','#831843'],
+      ['VII','The Chariot','ద చారియట్','द चैरियट','విజయ గమనం','Victory drive','विजय गति','#3d5a80','#0c4a6e'],
+      ['VIII','Strength','స్ట్రెంత్','स्ट्रेंथ','ధైర్యం & ఓపిక','Inner strength','आंतरिक बल','#d48c46','#7c2d12'],
+      ['IX','The Hermit','ద హెర్మిట్','द हर्मिट','ఆత్మశోధన','Introspection','आत्मचिंतन','#5c677d','#1e293b'],
+      ['X','Wheel of Fortune','వీల్ ఆఫ్ ఫార్చూన్','व्हील ऑफ फॉर्च्यून','కర్మ మలుపు','Karma turn','कर्म मोड़','#3a2e68','#f59e0b'],
+      ['XI','Justice','జస్టిస్','जस्टिस','న్యాయం & ఒప్పందం','Balance & agreement','न्याय','#2d6a4f','#064e3b'],
+      ['XII','The Hanged Man','హ్యాంగ్డ్ మ్యాన్','हैंग्ड मैन','కొత్త దృష్టి','New view','नया दृष्टिकोण','#5e548e','#3b0764'],
+      ['XIII','Death','డెత్','डेత్','ముగింపు & కొత్త మార్పు','Transformation','परिवर्तन','#343a40','#111827'],
+      ['XIV','Temperance','టెంపరెన్స్','टेम्परेंस','సమతుల్యత & సయోధ్య','Harmony','संतुलन','#4ea8de','#134e4a'],
+      ['XV','The Devil','ద డెవిల్','द डेविल','బంధనాలు','Attachment','बंधन','#6a040f','#450a0a'],
+      ['XVI','The Tower','ద టవర్','द टॉवर','ఆకస్మిక మార్పు','Sudden shift','अचानक बदलाव','#2b2d42','#431407'],
+      ['XVII','The Star','ద స్టార్','द स्टार','ఆశ & శాంతి','Hope & calm','आशा व शांति','#1d3557','#164e63'],
+      ['XVIII','The Moon','ద మూన్','द मून','భ్రమ & సందేహం','Illusion','भ्रम','#24194d','#2e1065'],
+      ['XIX','The Sun','ద సన్','द सन','స్పష్టత & శుభ ఫలితం','Success & clarity','सफलता','#f4a261','#9a3412'],
+      ['XX','Judgement','జడ్జ్‌మెంట్','जजमेंट','మేల్కొలుపు & నిర్ణయం','Awakening','जागृति','#457b9d','#4c1d95'],
+      ['XXI','The World','ద వరల్డ్','द वर्ड','పూర్తిత & విజయం','Completion','पूर्णता','#2b9348','#14532d']
     ];
 
     const SUITS = [
-      { key:'wands', en:'Wands', te:'వాండ్స్', hi:'वांड्स', sky:'#f4a261', accent:'#9a3412', uTe:'శక్తి & ఉత్సాహం', uEn:'Energy & Drive', uHi:'ऊर्जा', rTe:'ఆలస్యం & అలసట', rEn:'Delay', rHi:'विलंब' },
-      { key:'cups', en:'Cups', te:'కప్స్', hi:'कप्स', sky:'#60a5fa', accent:'#1d4ed8', uTe:'భావాలు & ప్రేమ', uEn:'Emotion', uHi:'भावना', rTe:'భావోద్వేగ గందరగోళం', rEn:'Block', rHi:'उलझन' },
-      { key:'swords', en:'Swords', te:'స్వోర్డ్స్', hi:'स्वॉर्ड्स', sky:'#94a3b8', accent:'#334155', uTe:'ఆలోచన & స్పష్టత', uEn:'Clarity', uHi:'स्पष्टता', rTe:'మానసిక ఒత్తిడి', rEn:'Stress', rHi:'तनाव' },
-      { key:'pentacles', en:'Pentacles', te:'పెంటకిల్స్', hi:'पेंटाकल्स', sky:'#4ade80', accent:'#15803d', uTe:'డబ్బు & స్థిరత్వం', uEn:'Wealth', uHi:'धन', rTe:'ఆర్థిక జాప్యం', rEn:'Delay', rHi:'देरी' }
+      { key:'wands', en:'Wands', te:'వాండ్స్', hi:'वांड्स', sky:'#f4a261', accent:'#9a3412', glyph:'🪄', uTe:'శక్తి & ముందడుగు', uEn:'Energy & Drive', uHi:'ऊर्जा', rTe:'ఆలస్యం & అలసట', rEn:'Delay', rHi:'विलंब' },
+      { key:'cups', en:'Cups', te:'కప్స్', hi:'कप्स', sky:'#60a5fa', accent:'#1d4ed8', glyph:'🏆', uTe:'భావాలు & అనుబంధం', uEn:'Emotion & Bond', uHi:'भावना', rTe:'భావోద్వేగ గందరగోళం', rEn:'Block', rHi:'उलझन' },
+      { key:'swords', en:'Swords', te:'స్వోర్డ్స్', hi:'स्वॉर्ड्स', sky:'#94a3b8', accent:'#334155', glyph:'⚔', uTe:'ఆలోచన & స్పష్టత', uEn:'Clarity', uHi:'स्पष्टता', rTe:'మానసిక ఒత్తిడి', rEn:'Stress', rHi:'तनाव' },
+      { key:'pentacles', en:'Pentacles', te:'పెంటకిల్స్', hi:'पेंटाकल्स', sky:'#4ade80', accent:'#15803d', glyph:'🪙', uTe:'మద్దతు & సహకారం', uEn:'Support & Value', uHi:'सहयोग व धन', rTe:'ఖర్చు/సర్దుబాటు అవసరం', rEn:'Adjustment needed', rHi:'तालमेल जरूरी' }
     ];
 
     const RANKS = [
@@ -188,57 +191,65 @@
 
     const DECK_78 = [
       ...MAJOR.map(([num,en,te,hi,uTe,uEn,uHi,rTe,rEn,rHi,sky,accent],idx)=>({
-        code:`major-${idx}`, num, en, te, hi, sky, accent, isMajor:true,
+        code:`major-${idx}`, num, en, te, hi, sky, accent, isMajor:true, glyph:'✦',
         u:{ te:uTe, en:uEn, hi:uHi }, r:{ te:rTe, en:rEn, hi:rHi }
       })),
       ...SUITS.flatMap(s => RANKS.map(([rEn,rTe,rHi],i)=>({
         code:`${s.key}-${i+1}`, num:rEn,
         en:`${rEn} of ${s.en}`, te:`${rTe} ఆఫ్ ${s.te}`, hi:`${rHi} ऑफ ${s.hi}`,
-        sky:s.sky, accent:s.accent, isMajor:false, suitKey:s.key, rankIndex:i+1,
+        sky:s.sky, accent:s.accent, isMajor:false, glyph:s.glyph, rankIndex:i+1,
         u:{ te:s.uTe, en:s.uEn, hi:s.uHi }, r:{ te:s.rTe, en:s.rEn, hi:s.rHi }
       })))
     ];
 
     const UI = {
       te:{
-        welcome:'వెల్కమ్ కర్మా టారోట్! ముందుగా మీ ప్రశ్న అడగండి, తర్వాత 3 కార్డ్స్ ఓపెన్ చేసి ఫైనల్ భావం వినండి.',
-        drawBtn:'ప్రశ్న అడిగి 3 కార్డ్స్ తీయండి', reset:'కొత్తగా మొదలు',
-        step1:'Step 1: ముందుగా మీ ప్రశ్న అడగండి',
+        welcome:'వెల్కమ్ కర్మా టారోట్! ఒకటే ప్రశ్నకు 2 సమాధానాలు మాత్రమే. ముందుగా మీ ప్రశ్న అడగండి.',
+        drawBtn:'ప్రశ్న అడగండి', reset:'కొత్త 3 కార్డ్స్ తీయండి',
+        step1:'Step 1: మీ ప్రశ్న అడగండి',
         step2:'Step 2: 3 కార్డ్స్ ఓపెన్ చేయండి',
-        step3:'Step 3: 3 కార్డ్స్ కలిపి ఫైనల్ భావం',
-        hint1:'ప్రశ్న రాసి/చెప్పి బటన్ నొక్కండి. అప్పుడే 3 కార్డ్స్ ఓపెన్ అవుతాయి.',
+        step3:'Step 3: ఫైనల్ భావం (మరో 1 సమాధానం అవకాశం)',
+        stepLimit:'2 సమాధానాలు పూర్తయ్యాయి: కొత్త కార్డ్స్ తీయండి',
+        hint1:'ప్రశ్న రాసి/చెప్పి బటన్ నొక్కండి. 3 కార్డ్స్ ఓపెన్ అవుతాయి.',
         hint2:'గతం, ప్రస్తుతం, భవిష్యత్తు కార్డ్స్ టచ్ చేసి ఓపెన్ చేయండి.',
-        hint3:'ఇదే 3 కార్డ్స్ ఆధారంగా తదుపరి ప్రశ్నలు అడగొచ్చు.',
+        hint3:'ఇదే ప్రశ్నకు 2వ సమాధానం పొందవచ్చు. తర్వాత కొత్త ప్రశ్నకు కొత్త 3 కార్డ్స్ తీయాలి.',
+        sameQuestionBlock:'ఈ ప్రశ్నకు 2 సమాధానాలు పూర్తయ్యాయి. మళ్ళీ ఒకే ప్రశ్న గురించి కార్డ్స్ తీయొద్దు — కొత్త ప్రశ్న కోసం "కొత్త 3 కార్డ్స్ తీయండి" నొక్కండి.',
         pos:['గతం (Past)','ప్రస్తుతం (Present)','భవిష్యత్తు (Future)'],
         speech:'te-IN', qaTitle:'సంభాషణ & వాయిస్', autoSpeak:'ఆటో వాయిస్'
       },
       en:{
-        welcome:'Welcome to Karma Tarot! Ask your question first, then flip 3 cards for the combined reading.',
-        drawBtn:'Ask & Draw 3 Cards', reset:'Reset',
-        step1:'Step 1: Ask Your Question First',
+        welcome:'Welcome to Karma Tarot! Only 2 answers for one question. Ask your question first.',
+        drawBtn:'Ask Question', reset:'Draw New 3 Cards',
+        step1:'Step 1: Ask Your Question',
         step2:'Step 2: Flip 3 Cards',
-        step3:'Step 3: Combined 3-Card Reading',
-        hint1:'Type or speak your question first to unlock the 3 cards.',
-        hint2:'Tap Past, Present, and Future cards to reveal.',
-        hint3:'Reading complete. Reset for a new question.',
+        step3:'Step 3: Final Reading (1 answer left)',
+        stepLimit:'2 Answers Done: Draw New Cards',
+        hint1:'Ask your question to draw 3 cards.',
+        hint2:'Tap Past, Present, and Future cards to open.',
+        hint3:'You can get 1 more answer on this same question.',
+        sameQuestionBlock:'2 answers are already given for this question. Do not draw cards for the same question again — tap Draw New 3 Cards for a new question.',
         pos:['Past','Present','Future'],
         speech:'en-IN', qaTitle:'Conversation & Voice', autoSpeak:'Auto Voice'
       },
       hi:{
-        welcome:'वेलकम कर्मा टैरो! पहले अपना प्रश्न पूछें, फिर 3 कार्ड खोलकर संयुक्त भाव सुनें।',
-        drawBtn:'प्रश्न पूछें और 3 कार्ड निकालें', reset:'रीसेट',
-        step1:'Step 1: पहले प्रश्न पूछें',
+        welcome:'वेलकम कर्मा टैरो! एक ही प्रश्न के 2 उत्तर ही मिलेंगे। पहले प्रश्न पूछें।',
+        drawBtn:'प्रश्न पूछें', reset:'नए 3 कार्ड निकालें',
+        step1:'Step 1: प्रश्न पूछें',
         step2:'Step 2: 3 कार्ड खोलें',
-        step3:'Step 3: संयुक्त भाव तैयार',
-        hint1:'पहले प्रश्न लिखें या बोलें, तभी 3 कार्ड खुलेंगे।',
+        step3:'Step 3: अंतिम भाव (1 उत्तर बाकी)',
+        stepLimit:'2 उत्तर पूरे: नए कार्ड निकालें',
+        hint1:'प्रश्न पूछें और 3 कार्ड खोलें।',
         hint2:'Past, Present और Future कार्ड खोलें।',
-        hint3:'रीडिंग पूरी। नए प्रश्न के लिए रीसेट दबाएं।',
+        hint3:'इसी प्रश्न पर 1 और उत्तर मिल सकता है।',
+        sameQuestionBlock:'इस प्रश्न के 2 उत्तर पूरे हो गए। उसी प्रश्न के लिए फिर से कार्ड न निकालें — नए प्रश्न के लिए नए 3 कार्ड निकालें।',
         pos:['भूत (Past)','वर्तमान (Present)','भविष्य (Future)'],
         speech:'hi-IN', qaTitle:'संवाद और वॉइस', autoSpeak:'ऑटो वॉइस'
       }
     };
 
-    let lang='te', unlocked=false, cards=[], questionText='', lastBotText='', deferredInstall=null, welcomeSpoken=false;
+    let lang='te', unlocked=false, cards=[], lockedQuestion='', answerCount=0, lastBotText='', deferredInstall=null, welcomeSpoken=false;
+
+    function normalizeQ(s){ return (s||'').toLowerCase().replace(/\s+/g,' ').trim(); }
 
     function fisherYates(arr){
       const a=[...arr];
@@ -259,7 +270,6 @@
         g.addColorStop(0,'#221445'); g.addColorStop(1,'#0d071c');
         ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
         ctx.strokeStyle='#f59e0b'; ctx.lineWidth=6; ctx.strokeRect(10,10,w-20,h-20);
-        ctx.strokeStyle='rgba(253,230,138,.5)'; ctx.lineWidth=2; ctx.strokeRect(20,20,w-40,h-40);
         ctx.fillStyle='#fde68a'; ctx.font='bold 24px serif'; ctx.textAlign='center';
         ctx.fillText('KK TAROT', w/2, h/2 - 12);
         ctx.fillStyle='#f59e0b'; ctx.font='16px sans-serif';
@@ -270,50 +280,31 @@
       const card=c.card;
       ctx.fillStyle='#f3ead2'; ctx.fillRect(0,0,w,h);
       ctx.strokeStyle='#23190f'; ctx.lineWidth=4; ctx.strokeRect(8,8,w-16,h-16);
-
-      // Top bar
       ctx.fillStyle='#23190f'; ctx.font='bold 18px serif'; ctx.textAlign='center';
       ctx.fillText(card.num, w/2, 34);
 
-      // Illustration area
       const artX=22, artY=48, artW=w-44, artH=h-104;
       const skyGrad=ctx.createLinearGradient(0,artY,0,artY+artH);
       skyGrad.addColorStop(0,card.sky); skyGrad.addColorStop(1,'#fff8e7');
       ctx.fillStyle=skyGrad; ctx.fillRect(artX,artY,artW,artH);
       ctx.strokeStyle='#23190f'; ctx.lineWidth=2; ctx.strokeRect(artX,artY,artW,artH);
 
-      // Rich scene drawing per card
       ctx.save();
       ctx.translate(w/2, artY + artH*0.52);
       if(card.code==='major-10'){
         ctx.strokeStyle=card.accent; ctx.lineWidth=10;
         ctx.beginPath(); ctx.arc(0,0,78,0,Math.PI*2); ctx.stroke();
-        ctx.lineWidth=3;
-        for(let a=0;a<8;a++){
-          const ang=a*Math.PI/4;
-          ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(ang)*78,Math.sin(ang)*78); ctx.stroke();
-        }
         ctx.fillStyle='#f59e0b'; ctx.beginPath(); ctx.arc(0,0,22,0,Math.PI*2); ctx.fill();
       } else if(card.isMajor){
-        // Sun/arch + figure silhouette
         ctx.fillStyle='#fde047'; ctx.beginPath(); ctx.arc(0,-42,34,0,Math.PI*2); ctx.fill();
         ctx.fillStyle=card.accent;
         ctx.beginPath(); ctx.moveTo(-45,76); ctx.quadraticCurveTo(0,-10,45,76); ctx.closePath(); ctx.fill();
-        ctx.fillStyle='#f3ead2'; ctx.beginPath(); ctx.arc(0,6,18,0,Math.PI*2); ctx.fill();
       } else {
-        // Suit emblems arranged by rank
-        const n=Math.min(card.rankIndex||1, 6);
-        ctx.fillStyle=card.accent; ctx.font='bold 36px serif';
-        for(let k=0;k<n;k++){
-          const col=(k%2===0?-1:1)*36;
-          const row=(Math.floor(k/2)-1)*46;
-          const glyph=card.suitKey==='wands'?' staffs'.trim()[0]&&'🪄':card.suitKey==='cups'?'🏆':card.suitKey==='swords'?'⚔':'🪙';
-          ctx.fillText(glyph, col, row);
-        }
+        ctx.fillStyle=card.accent; ctx.font='bold 56px serif';
+        ctx.fillText(card.glyph, 0, 18);
       }
       ctx.restore();
 
-      // Bottom title banner
       ctx.fillStyle='#23190f'; ctx.fillRect(14, h-46, w-28, 32);
       ctx.fillStyle='#fde68a'; ctx.font='bold 15px sans-serif'; ctx.textAlign='center';
       ctx.fillText(card[lang], w/2, h-25);
@@ -333,45 +324,79 @@
       cards.forEach((c,i)=>{ const el=document.getElementById(`c-${i}`); if(el) paintCardCanvas(el,c); });
     }
 
+    function detectTopicVerdict(q, revCount, isSecondAnswer){
+      const t=normalizeQ(q);
+      const isMarriage=/marriage|marry|wedding|మ్యారేజ్|పెళ్లి|వివాహం|शादी|विवाह/.test(t);
+      const isJob=/job|career|work|ఉద్యోగం|జాబ్|పని|नौकरी|काम/.test(t);
+      const isMoney=/money|business|loan|వ్యాపారం|డబ్బు|లాభం|पैसा|व्यापार/.test(t);
+
+      if(lang==='en'){
+        if(isSecondAnswer) return revCount>=2 ? '2nd Answer (Action): Hold off on final commitments; clarify family terms first.' : '2nd Answer (Action): Proceed with open communication and mutual agreement.';
+        if(isMarriage) return revCount>=2 ? '1st Answer: Marriage talks face delays/hesitation right now.' : '1st Answer: Positive sign for marriage alignment with family support.';
+        if(isJob) return revCount>=2 ? '1st Answer: Career move needs patience.' : '1st Answer: Good momentum for career growth.';
+        if(isMoney) return revCount>=2 ? '1st Answer: Protect cash flow before investing.' : '1st Answer: Steady financial return is supported.';
+        return revCount>=2 ? '1st Answer: Pause and resolve obstacles first.' : '1st Answer: Overall trend supports moving forward.';
+      }
+      if(lang==='hi'){
+        if(isSecondAnswer) return revCount>=2 ? 'दूसरा उत्तर: अभी अंतिम निर्णय रोकें और परिवार से स्पष्ट बात करें।' : 'दूसरा उत्तर: स्पष्ट संवाद और आपसी सहमति से आगे बढ़ें।';
+        if(isMarriage) return revCount>=2 ? 'पहला उत्तर: विवाह के विषय में अभी देरी/संकोच है।' : 'पहला उत्तर: विवाह के लिए सकारात्मक संकेत है।';
+        return revCount>=2 ? 'पहला उत्तर: रुककर अड़चनें दूर करें।' : 'पहला उत्तर: आगे बढ़ने का सकारात्मक संकेत है।';
+      }
+      if(isSecondAnswer){
+        return revCount>=2
+          ? '2వ సమాధానం (పరిష్కారం): తొందరపడి తుది నిర్ణయం తీసుకోకుండా, కుటుంబాల మధ్య ఉన్న సందేహాలు/షరతులు స్పష్టంగా మాట్లాడి తేల్చుకోండి.'
+          : '2వ సమాధానం (పరిష్కారం): బహిరంగ సంభాషణ, ఇరువైపుల సమ్మతితో అడుగు వేస్తే శుభ ఫలితం వస్తుంది.';
+      }
+      if(isMarriage) return revCount>=2
+        ? '1వ సమాధానం: ఈ పెళ్లి/సంబంధం విషయంలో ప్రస్తుతానికి ఆలస్యాలు, సందేహాలు ఉన్నాయి.'
+        : '1వ సమాధానం: ఈ పెళ్లి/సంబంధం వైపు సానుకూల సంకేతం ఉంది.';
+      if(isJob) return revCount>=2
+        ? '1వ సమాధానం: ఉద్యోగ/కెరీర్ మార్పులో తొందరపడవద్దు.'
+        : '1వ సమాధానం: ఉద్యోగ/వృత్తి పరంగా మంచి అవకాశం కనిపిస్తోంది.';
+      if(isMoney) return revCount>=2
+        ? '1వ సమాధానం: ఆర్థికంగా జాగ్రత్త అవసరం.'
+        : '1వ సమాధానం: క్రమశిక్షణతో ముందుకెళ్తే ఆర్థిక ఫలితం అనుకూలంగా ఉంటుంది.';
+      return revCount>=2
+        ? '1వ సమాధానం: గతం, ప్రస్తుతం, భవిష్యత్తులో అడ్డంకులు/ఆలస్యాలు ఉన్నాయి.'
+        : '1వ సమాధానం: గతం, ప్రస్తుతం, భవిష్యత్తు కలిసి ముందుకు సాగే సూచన ఇస్తున్నాయి.';
+    }
+
     function buildFullSynthesis(){
       const [p,pr,f]=cards;
       const pM=p.reversed?p.card.r[lang]:p.card.u[lang];
       const prM=pr.reversed?pr.card.r[lang]:pr.card.u[lang];
       const fM=f.reversed?f.card.r[lang]:f.card.u[lang];
       const revCount=[p,pr,f].filter(x=>x.reversed).length;
+      const isSecond = answerCount >= 2;
+      const verdict=detectTopicVerdict(lockedQuestion, revCount, isSecond);
 
       if(lang==='en'){
-        const verdict = revCount>=2 ? 'Final Verdict: Pause and resolve delays before taking a big step.' : 'Final Verdict: Stay steady and act with clarity on the present opportunity.';
         return {
-          html:`<div><strong>Question:</strong> "${questionText}"</div>
+          html:`<div><strong>Question:</strong> "${lockedQuestion}" (Answer ${answerCount}/${MAX_ANSWERS_PER_QUESTION})</div>
                 <div><strong>Past:</strong> ${p.card.en} (${p.reversed?'Reversed':'Upright'}) — ${pM}</div>
                 <div><strong>Present:</strong> ${pr.card.en} (${pr.reversed?'Reversed':'Upright'}) — ${prM}</div>
                 <div><strong>Future:</strong> ${f.card.en} (${f.reversed?'Reversed':'Upright'}) — ${fM}</div>
                 <div class="final-verdict">${verdict}</div>`,
-          voice:`For your question ${questionText}, Past ${p.card.en} shows ${pM}, Present ${pr.card.en} shows ${prM}, Future ${f.card.en} shows ${fM}. ${verdict}`
+          voice:`${verdict}`
         };
       }
       if(lang==='hi'){
-        const verdict = revCount>=2 ? 'अंतिम निष्कर्ष: बड़े फैसले से पहले रुककर रुकावटें दूर करें।' : 'अंतिम निष्कर्ष: वर्तमान अवसर पर स्पष्टता और धैर्य से आगे बढ़ें।';
         return {
-          html:`<div><strong>प्रश्न:</strong> "${questionText}"</div>
+          html:`<div><strong>प्रश्न:</strong> "${lockedQuestion}" (उत्तर ${answerCount}/${MAX_ANSWERS_PER_QUESTION})</div>
                 <div><strong>भूत:</strong> ${p.card.hi} (${p.reversed?'Reversed':'Upright'}) — ${pM}</div>
-                <div><strong>वर्तमान:</strong> ${pr.card.hi} (${pr.reversed?'Reversed':'Upright'}) — ${prM}</div>
+                <div><strong>वर्तमान:</strong> ${pr.card.hi} (${p.reversed?'Reversed':'Upright'}) — ${prM}</div>
                 <div><strong>भविष्य:</strong> ${f.card.hi} (${f.reversed?'Reversed':'Upright'}) — ${fM}</div>
                 <div class="final-verdict">${verdict}</div>`,
-          voice:`आपके प्रश्न ${questionText} के लिए भूत ${p.card.hi} ${pM}, वर्तमान ${pr.card.hi} ${prM}, भविष्य ${f.card.hi} ${fM}. ${verdict}`
+          voice:`${verdict}`
         };
       }
-      const verdict = revCount>=2
-        ? 'ఫైనల్ భావం: ప్రస్తుత పరిస్థితిలో ఆలస్యాలు/ఒత్తిడి ఎక్కువగా ఉన్నాయి. పెద్ద నిర్ణయం తీసుకునే ముందు ఒకసారి ఆగి ఆలోచించండి.'
-        : 'ఫైనల్ భావం: గతం, ప్రస్తుతం, భవిష్యత్తు కలిసి ముందుకు సాగే సూచన ఇస్తున్నాయి. స్పష్టతతో అడుగు వేయండి.';
       return {
-        html:`<div><strong>మీ ప్రశ్న:</strong> "${questionText}"</div>
+        html:`<div><strong>ప్రశ్న:</strong> "${lockedQuestion}" (సమాధానం ${answerCount}/${MAX_ANSWERS_PER_QUESTION})</div>
               <div><strong>గతం:</strong> ${p.card.te} (${p.reversed?'Reversed':'Upright'}) — ${pM}</div>
-              <div><strong>ప్రస్తుతం:</strong> ${pr.card.te} (${p.reversed?'Reversed':'Upright'}) — ${prM}</div>
+              <div><strong>ప్రస్తుతం:</strong> ${pr.card.te} (${pr.reversed?'Reversed':'Upright'}) — ${prM}</div>
               <div><strong>భవిష్యత్తు:</strong> ${f.card.te} (${f.reversed?'Reversed':'Upright'}) — ${fM}</div>
               <div class="final-verdict">${verdict}</div>`,
-        voice:`మీ ప్రశ్న ${questionText} కోసం గతం ${p.card.te} ${pM}, ప్రస్తుతం ${pr.card.te} ${prM}, భవిష్యత్తు ${f.card.te} ${fM}. ${verdict}`
+        voice:`${verdict}`
       };
     }
 
@@ -392,27 +417,65 @@
       if(who==='bot'){ lastBotText=t; if(speak) speakText(t); }
     }
 
+    function updateQuotaUI(){
+      document.getElementById('qQuota').textContent=`సమాధానాలు: ${answerCount} / ${MAX_ANSWERS_PER_QUESTION}`;
+    }
+
     function updateStep(){
       const u=UI[lang], allOpen=cards.length===3 && cards.every(c=>c.open);
       const b=document.getElementById('stepBadge'), h=document.getElementById('stepHint');
-      if(allOpen){ b.textContent=u.step3; h.textContent=u.hint3; }
-      else if(unlocked){ b.textContent=u.step2; h.textContent=u.hint2; }
-      else{ b.textContent=u.step1; h.textContent=u.hint1; }
+      updateQuotaUI();
+      if(unlocked && answerCount >= MAX_ANSWERS_PER_QUESTION){
+        b.textContent=u.stepLimit; h.textContent=u.sameQuestionBlock;
+      } else if(allOpen){
+        b.textContent=u.step3; h.textContent=u.hint3;
+      } else if(unlocked){
+        b.textContent=u.step2; h.textContent=u.hint2;
+      } else {
+        b.textContent=u.step1; h.textContent=u.hint1;
+      }
     }
 
-    function submitQuestionAndDraw(e){
+    function submitQuestion(e){
       e.preventDefault();
       const inp=document.getElementById('questionInput');
       const q=inp.value.trim();
       if(!q) return;
-      questionText=q;
+      inp.value='';
       addMsg(q,'user',false);
-      unlocked=true;
-      const picked=fisherYates(DECK_78).slice(0,3);
-      cards=UI[lang].pos.map((pos,i)=>({ pos, card:picked[i], reversed:Math.random()<0.35, open:false }));
-      document.getElementById('readingPanel').innerHTML='';
-      updateStep(); renderBoard();
-      addMsg('3 కార్డ్స్ సిద్ధం. ఒక్కొక్కటిగా టచ్ చేసి ఓపెన్ చేయండి.','bot');
+
+      if(!unlocked){
+        lockedQuestion=q;
+        answerCount=1;
+        unlocked=true;
+        const picked=fisherYates(DECK_78).slice(0,3);
+        cards=UI[lang].pos.map((pos,i)=>({ pos, card:picked[i], reversed:Math.random()<0.35, open:false }));
+        document.getElementById('readingPanel').innerHTML='';
+        updateStep(); renderBoard();
+        addMsg('ఈ ప్రశ్నకు 1వ సమాధానం కోసం 3 కార్డ్స్ సిద్ధం. ఒక్కొక్కటిగా టచ్ చేసి ఓపెన్ చేయండి.','bot');
+        return;
+      }
+
+      if(normalizeQ(q) === normalizeQ(lockedQuestion)){
+        if(answerCount < MAX_ANSWERS_PER_QUESTION){
+          answerCount += 1;
+          updateStep();
+          if(cards.every(c=>c.open)){
+            const syn=buildFullSynthesis();
+            document.getElementById('readingPanel').innerHTML=`<div class="synthesis-box">${syn.html}</div>`;
+            addMsg(syn.voice,'bot');
+          } else {
+            addMsg(UI[lang].hint2,'bot');
+          }
+        } else {
+          updateStep();
+          addMsg(UI[lang].sameQuestionBlock,'bot');
+        }
+        return;
+      }
+
+      addMsg(UI[lang].sameQuestionBlock,'bot');
+      updateStep();
     }
 
     function flipCard(i){
@@ -446,11 +509,16 @@
       document.getElementById('autoSpeakLabel').textContent=u.autoSpeak;
       cards=cards.map((c,i)=>({...c,pos:u.pos[i]}));
       updateStep(); renderBoard();
-      if(!unlocked) document.getElementById('readingPanel').innerHTML=`<div class="synthesis-box"><strong>Karma Tarot</strong> — ${u.welcome}</div>`;
+      if(unlocked && cards.every(c=>c.open)){
+        const syn=buildFullSynthesis();
+        document.getElementById('readingPanel').innerHTML=`<div class="synthesis-box">${syn.html}</div>`;
+      } else if(!unlocked){
+        document.getElementById('readingPanel').innerHTML=`<div class="synthesis-box"><strong>Karma Tarot</strong> — ${u.welcome}</div>`;
+      }
     }
 
     function resetSession(){
-      unlocked=false; welcomeSpoken=false; questionText='';
+      unlocked=false; welcomeSpoken=false; lockedQuestion=''; answerCount=0;
       const picked=fisherYates(DECK_78).slice(0,3);
       cards=UI[lang].pos.map((pos,i)=>({ pos, card:picked[i], reversed:false, open:false }));
       document.getElementById('chatBox').innerHTML='';
@@ -474,4 +542,4 @@
   </script>
 </body>
 </html>
-  
+
