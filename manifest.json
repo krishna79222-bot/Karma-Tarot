@@ -1,0 +1,16 @@
+{
+  "name": "Karma Tarot — KK Creations by Krishna Kumar",
+  "short_name": "Karma Tarot",
+  "start_url": "/Karma-Tarot/",
+  "scope": "/Karma-Tarot/",
+  "display": "standalone",
+  "background_color": "#0b0816",
+  "theme_color": "#f59e0b",
+  "icons": [
+    {
+      "src": "https://krishna79222-bot.github.io/Karma-Tarot/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}
