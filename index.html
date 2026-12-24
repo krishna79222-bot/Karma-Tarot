@@ -1,8 +1,11 @@
+
 <!doctype html>
 <html lang="te">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#f59e0b" />
+  <link rel="manifest" href="./manifest.json" />
   <title>కర్మ టారోట్ • Karma Tarot — KK Creations by Krishna Kumar</title>
   <style>
     :root{
@@ -22,14 +25,14 @@
     }
     .brand{display:flex;align-items:center;gap:12px}
     .kk-ring{
-      width:68px;height:68px;border-radius:50%;flex-shrink:0;
+      width:72px;height:72px;border-radius:50%;flex-shrink:0;
       background:radial-gradient(circle at 30% 25%,#fef08a,#f59e0b 62%,#92400e);
       color:#140e24;display:flex;flex-direction:column;align-items:center;justify-content:center;
       font-weight:900;border:3px solid var(--gold2);box-shadow:0 0 18px rgba(245,158,11,.35);
       text-align:center;padding:4px;
     }
-    .kk-ring .top{font-size:15px;line-height:1.05}
-    .kk-ring .sub{font-size:8px;letter-spacing:.2px;line-height:1.1;margin-top:2px}
+    .kk-ring .top{font-size:16px;line-height:1}
+    .kk-ring .sub{font-size:7.5px;line-height:1.1;margin-top:2px}
     .brand-title{font-size:13px;color:var(--gold2);font-weight:800}
     h1{margin:2px 0;font-size:23px;color:#fff}
     .muted{color:var(--muted);font-size:13px}
@@ -57,7 +60,7 @@
     .tarot-card.revealed{border-color:var(--gold2);background:linear-gradient(160deg,#1d1638,#110c21)}
     .art-frame{
       width:100%;aspect-ratio:3/4;max-height:260px;border-radius:14px;overflow:hidden;
-      border:1.5px solid rgba(245,158,11,.55);background:#0b0718;position:relative;
+      border:1.5px solid rgba(245,158,11,.55);background:#0b0718;
     }
     .art-frame svg{width:100%;height:100%;display:block}
     .art-frame.rev svg{transform:rotate(180deg)}
@@ -88,11 +91,6 @@
       background:rgba(245,158,11,.18);color:var(--gold2);font-size:18px;
       cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
     }
-    .quick-qs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-    .chip{
-      border:1px solid rgba(245,158,11,.5);background:rgba(245,158,11,.12);
-      color:var(--gold2);padding:7px 12px;border-radius:999px;font-size:12px;cursor:pointer;
-    }
   </style>
 </head>
 <body>
@@ -106,7 +104,7 @@
         <div>
           <div class="brand-title">KK Creations by Krishna Kumar</div>
           <h1 id="appTitle">కర్మ టారోట్ • Karma Tarot</h1>
-          <div class="muted" id="appSub">2-Step Voice/Text Tarot • 3 Cards Combined Reading</div>
+          <div class="muted" id="appSub">2-Step Voice/Text Tarot • Follow-up on Same 3 Cards</div>
         </div>
       </div>
 
@@ -127,7 +125,6 @@
         </div>
       </div>
       <div class="muted" id="stepHint" style="margin-top:8px"></div>
-
       <div class="board" id="board"></div>
       <div id="readingPanel"></div>
     </div>
@@ -140,13 +137,10 @@
           <span id="autoSpeakLabel">ఆటో వాయిస్</span>
         </label>
       </div>
-
-      <div class="quick-qs" id="quickQs"></div>
       <div class="chat-box" id="chatBox"></div>
-
       <form class="input-row" onsubmit="handleAsk(event)">
         <button type="button" class="icon-btn" id="micBtn" title="Mic" onclick="startVoiceInput()">🎤</button>
-        <input id="questionInput" placeholder="ప్రశ్న రాయండి (ఉదా: నేను 3 కార్డ్స్ తీస్తున్నా)..." />
+        <input id="questionInput" placeholder="ప్రశ్న లేదా ఫాలో-అప్ ప్రశ్న రాయండి..." />
         <button class="btn gold" type="submit" id="askBtn">పంపండి</button>
         <button type="button" class="icon-btn" id="speakBtn" title="Speak" onclick="speakLast()">🔊</button>
       </form>
@@ -154,159 +148,55 @@
   </div>
 
   <script>
+    const STRICT_ONE_QUESTION = false;
+
     const UI = {
       te: {
-        title: 'కర్మ టారోట్ • Karma Tarot',
-        sub: 'KK Creations by Krishna Kumar • తెలుగు • English • हिंदी',
-        step1: 'Step 1: ప్రశ్న అడగండి',
-        step2: 'Step 2: 3 కార్డ్స్ ఓపెన్ చేయండి',
-        step3: 'Step 3: 3 కార్డ్స్ కలిపి భావం సిద్ధం',
-        prepare: '3 కార్డ్స్ తీయడానికి సిద్ధం',
-        reset: 'కొత్తగా మొదలు',
-        hint1: 'మీ ప్రశ్న చెప్పండి లేదా "3 కార్డ్స్ తీయడానికి సిద్ధం" నొక్కండి. "సరే, తీయండి" అని వచ్చిన తర్వాత 3 కార్డ్స్ తీయండి.',
-        hint2: 'గతం, ప్రస్తుతం, భవిష్యత్తు కార్డ్స్ క్లిక్ చేసి ఓపెన్ చేయండి.',
-        hint3: 'మూడు కార్డ్స్ కలిపి పూర్తి భావం కింద ఉంది. 🔊 నొక్కి వినవచ్చు.',
-        goDraw: 'సరే, తీయండి! ఇప్పుడు మీ 3 కార్డ్స్ వరుసగా ఓపెన్ చేయండి.',
-        needAsk: 'ముందుగా మీ ప్రశ్న చెప్పండి లేదా "3 కార్డ్స్ తీయడానికి సిద్ధం" నొక్కండి.',
-        qaTitle: 'వాయిస్ / టెక్స్ట్ సంభాషణ',
-        autoSpeak: 'ఆటో వాయిస్',
-        ask: 'పంపండి',
-        ph: 'ప్రశ్న రాయండి లేదా 🎤 నొక్కి మాట్లాడండి...',
-        pos: ['గతం (Past)', 'ప్రస్తుతం (Present)', 'భవిష్యత్తు (Future)'],
-        lockText: 'ముందు "సరే, తీయండి" అనండి',
-        openText: 'కార్డ్ ఓపెన్ చేయండి',
-        synthPrefix: 'మూడు కార్డ్స్ కలిపి భావం: ',
-        chips: [
-          ['3 కార్డ్స్ తీస్తున్నా', 'నా కెరీర్ గురించి అడుగుతున్నా, నేను 3 కార్డ్స్ తీస్తున్నా.'],
-          ['కుటుంబ ప్రశ్న', 'కుటుంబ పరిస్థితి ఎలా ఉంది? 3 కార్డ్స్ తీస్తున్నా.'],
-          ['కర్మ మార్గదర్శనం', 'నా కర్మ ఫలం ఎలా ఉంటుంది? 3 కార్డ్స్ తీస్తున్నా.']
-        ],
-        speech: 'te-IN'
+        step1:'Step 1: ప్రశ్న అడగండి', step2:'Step 2: 3 కార్డ్స్ ఓపెన్ చేయండి', step3:'Step 3: ఫాలో-అప్ ప్రశ్నలు అడగొచ్చు',
+        prepare:'3 కార్డ్స్ తీయడానికి సిద్ధం', reset:'కొత్తగా మొదలు',
+        hint1:'ప్రశ్న చెప్పండి లేదా "3 కార్డ్స్ తీయడానికి సిద్ధం" నొక్కండి. "సరే, తీయండి" వచ్చాక 3 కార్డ్స్ ఓపెన్ చేయండి.',
+        hint2:'గతం, ప్రస్తుతం, భవిష్యత్తు కార్డ్స్ క్లిక్ చేసి ఓపెన్ చేయండి.',
+        hint3:'ఇదే 3 కార్డ్స్ ఆధారంగా తదుపరి ప్రశ్నలు అడగొచ్చు. కొత్త కార్డ్స్ కావాలంటే "కొత్తగా మొదలు" నొక్కండి.',
+        goDraw:'సరే, తీయండి! ఇప్పుడు మీ 3 కార్డ్స్ వరుసగా ఓపెన్ చేయండి.',
+        needAsk:'ముందుగా "3 కార్డ్స్ తీయడానికి సిద్ధం" నొక్కండి.',
+        qaTitle:'వాయిస్ / టెక్స్ట్ సంభాషణ', autoSpeak:'ఆటో వాయిస్', ask:'పంపండి',
+        ph:'ప్రశ్న లేదా ఫాలో-అప్ ప్రశ్న రాయండి...',
+        pos:['గతం (Past)','ప్రస్తుతం (Present)','భవిష్యత్తు (Future)'],
+        lockText:'ముందు "సరే, తీయండి" అనండి', openText:'కార్డ్ ఓపెన్ చేయండి',
+        synthPrefix:'మూడు కార్డ్స్ కలిపి భావం: ', speech:'te-IN',
+        strictMsg:'ఈ రీడింగ్ పూర్తయింది. కొత్త ప్రశ్న కోసం "కొత్తగా మొదలు" నొక్కండి.'
       },
       en: {
-        title: 'Karma Tarot • కర్మ టారోట్',
-        sub: 'KK Creations by Krishna Kumar • Telugu • English • Hindi',
-        step1: 'Step 1: Ask Your Question',
-        step2: 'Step 2: Flip All 3 Cards',
-        step3: 'Step 3: Combined Reading Ready',
-        prepare: 'Ready to Draw 3 Cards',
-        reset: 'Reset',
-        hint1: 'Ask your question or tap "Ready to Draw 3 Cards". Once I say "Okay, draw", flip all 3 cards.',
-        hint2: 'Tap Past, Present, and Future cards to reveal them.',
-        hint3: 'Combined 3-card story is ready below. Tap 🔊 to hear it.',
-        goDraw: 'Okay, draw! Flip your 3 cards now.',
-        needAsk: 'Please ask a question or tap "Ready to Draw 3 Cards" first.',
-        qaTitle: 'Voice / Text Conversation',
-        autoSpeak: 'Auto Voice',
-        ask: 'Send',
-        ph: 'Type your question (e.g., I am drawing 3 cards)...',
-        pos: ['Past', 'Present', 'Future'],
-        lockText: 'Confirm draw first',
-        openText: 'Tap to flip',
-        synthPrefix: 'Combined 3-card message: ',
-        chips: [
-          ['Drawing 3 cards', 'Asking about my career, I am drawing 3 cards.'],
-          ['Family question', 'How is my family situation? Drawing 3 cards.'],
-          ['Karma guidance', 'What is my karma message? Drawing 3 cards.']
-        ],
-        speech: 'en-IN'
+        step1:'Step 1: Ask Question', step2:'Step 2: Flip 3 Cards', step3:'Step 3: Ask Follow-ups',
+        prepare:'Ready to Draw 3 Cards', reset:'Reset',
+        hint1:'Ask a question or tap "Ready to Draw 3 Cards". Flip all 3 cards after "Okay, draw".',
+        hint2:'Tap Past, Present, and Future cards to open them.',
+        hint3:'Ask follow-up questions on these same 3 cards. Tap Reset for a fresh draw.',
+        goDraw:'Okay, draw! Flip your 3 cards now.',
+        needAsk:'Tap "Ready to Draw 3 Cards" first.',
+        qaTitle:'Voice / Text Conversation', autoSpeak:'Auto Voice', ask:'Send',
+        ph:'Ask a question or follow-up...',
+        pos:['Past','Present','Future'],
+        lockText:'Confirm draw first', openText:'Tap to flip',
+        synthPrefix:'Combined 3-card message: ', speech:'en-IN',
+        strictMsg:'This reading is complete. Tap Reset for a new question.'
       },
       hi: {
-        title: 'कर्म टैरो • Karma Tarot',
-        sub: 'KK Creations by Krishna Kumar • Telugu • English • Hindi',
-        step1: 'Step 1: अपना प्रश्न पूछें',
-        step2: 'Step 2: तीनों कार्ड खोलें',
-        step3: 'Step 3: संयुक्त भाव तैयार',
-        prepare: '3 कार्ड निकालने के लिए तैयार',
-        reset: 'रीसेट',
-        hint1: 'अपना प्रश्न बोलें या "3 कार्ड निकालने के लिए तैयार" दबाएं। "ठीक है, निकालिए" आने पर 3 कार्ड खोलें।',
-        hint2: 'Past, Present और Future कार्ड खोलें।',
-        hint3: 'तीनों कार्ड का संयुक्त भाव नीचे तैयार है। 🔊 दबाकर सुनें।',
-        goDraw: 'ठीक है, निकालिए! अब अपने 3 कार्ड खोलें।',
-        needAsk: 'पहले प्रश्न पूछें या "3 कार्ड निकालने के लिए तैयार" दबाएं।',
-        qaTitle: 'वॉइस / टेक्स्ट संवाद',
-        autoSpeak: 'ऑटो वॉइस',
-        ask: 'भेजें',
-        ph: 'प्रश्न लिखें या 🎤 दबाकर बोलें...',
-        pos: ['भूत (Past)', 'वर्तमान (Present)', 'भविष्य (Future)'],
-        lockText: 'पहले अनुमति लें',
-        openText: 'कार्ड खोलें',
-        synthPrefix: 'तीनों कार्ड का संयुक्त भाव: ',
-        chips: [
-          ['3 कार्ड निकाल रहा हूँ', 'करियर के बारे में पूछ रहा हूँ, 3 कार्ड निकाल रहा हूँ।'],
-          ['परिवार प्रश्न', 'परिवार की स्थिति कैसी है? 3 कार्ड निकाल रहा हूँ।'],
-          ['कर्म मार्गदर्शन', 'मेरा कर्म संदेश क्या है? 3 कार्ड निकाल रहा हूँ।']
-        ],
-        speech: 'hi-IN'
+        step1:'Step 1: प्रश्न पूछें', step2:'Step 2: 3 कार्ड खोलें', step3:'Step 3: फ़ॉलो-अप पूछें',
+        prepare:'3 कार्ड निकालने के लिए तैयार', reset:'रीसेट',
+        hint1:'प्रश्न पूछें या "3 कार्ड निकालने के लिए तैयार" दबाएं। "ठीक है, निकालिए" आने पर 3 कार्ड खोलें।',
+        hint2:'Past, Present और Future कार्ड खोलें।',
+        hint3:'इन्हीं 3 कार्ड पर आगे के सवाल पूछें। नए कार्ड के लिए रीसेट दबाएं।',
+        goDraw:'ठीक है, निकालिए! अब अपने 3 कार्ड खोलें।',
+        needAsk:'पहले "3 कार्ड निकालने के लिए तैयार" दबाएं।',
+        qaTitle:'वॉइस / टेक्स्ट संवाद', autoSpeak:'ऑटो वॉइस', ask:'भेजें',
+        ph:'प्रश्न या फ़ॉलो-अप लिखें...',
+        pos:['भूत (Past)','वर्तमान (Present)','भविष्य (Future)'],
+        lockText:'पहले अनुमति लें', openText:'कार्ड खोलें',
+        synthPrefix:'तीनों कार्ड का संयुक्त भाव: ', speech:'hi-IN',
+        strictMsg:'यह रीडिंग पूरी हो गई है। नए प्रश्न के लिए रीसेट दबाएं।'
       }
     };
-
-    function cardBackArt() {
-      return `<svg viewBox="0 0 240 320" xmlns="http://www.w3.org/2000/svg">
-        <rect width="240" height="320" fill="#120c26"/>
-        <rect x="12" y="12" width="216" height="296" rx="14" fill="none" stroke="#f59e0b" stroke-width="2.5"/>
-        <circle cx="120" cy="160" r="56" fill="none" stroke="#fde68a" stroke-width="1.8" stroke-dasharray="6 4"/>
-        <text x="120" y="176" text-anchor="middle" font-size="48" fill="#f59e0b">✦</text>
-      </svg>`;
-    }
-
-    function cardFrontArt(id, title) {
-      const arts = {
-        wheel: `
-          <circle cx="120" cy="148" r="76" fill="#1b1438" stroke="#f59e0b" stroke-width="3"/>
-          <circle cx="120" cy="148" r="54" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
-          <circle cx="120" cy="148" r="22" fill="#f59e0b" fill-opacity=".25" stroke="#fde68a" stroke-width="2"/>
-          <g stroke="#fde68a" stroke-width="2">
-            <line x1="120" y1="72" x2="120" y2="224"/><line x1="44" y1="148" x2="196" y2="148"/>
-            <line x1="66" y1="94" x2="174" y2="202"/><line x1="174" y1="94" x2="66" y2="202"/>
-          </g>
-          <text x="120" y="156" text-anchor="middle" font-size="22" fill="#fff">☸</text>
-        `,
-        fool: `
-          <circle cx="182" cy="64" r="26" fill="#fde047" fill-opacity=".85"/>
-          <path d="M15 245 Q85 180 140 215 T225 195 L225 280 L15 280 Z" fill="#2d1e5e"/>
-          <circle cx="110" cy="142" r="18" fill="#fef08a"/>
-          <path d="M92 166 L128 166 L136 225 L84 225 Z" fill="#f59e0b"/>
-          <text x="110" y="149" text-anchor="middle" font-size="18" fill="#140e24">☀</text>
-        `,
-        magician: `
-          <polygon points="120,42 152,96 88,96" fill="none" stroke="#fde68a" stroke-width="2.5"/>
-          <circle cx="120" cy="152" r="34" fill="#8b5cf6" fill-opacity=".3" stroke="#f59e0b" stroke-width="2.5"/>
-          <line x1="60" y1="225" x2="180" y2="225" stroke="#fde68a" stroke-width="3"/>
-          <text x="120" y="164" text-anchor="middle" font-size="34" fill="#fde047">✦</text>
-        `,
-        priestess: `
-          <rect x="44" y="56" width="22" height="190" fill="#312559" stroke="#c4b5fd"/>
-          <rect x="174" y="56" width="22" height="190" fill="#312559" stroke="#c4b5fd"/>
-          <circle cx="120" cy="148" r="46" fill="#1e153d" stroke="#c4b5fd" stroke-width="2.5"/>
-          <text x="120" y="163" text-anchor="middle" font-size="40" fill="#ddd6fe">☽</text>
-        `,
-        justice: `
-          <line x1="120" y1="62" x2="120" y2="245" stroke="#4ade80" stroke-width="4"/>
-          <line x1="56" y1="118" x2="184" y2="118" stroke="#fde68a" stroke-width="4"/>
-          <path d="M56 118 L36 178 L76 178 Z" fill="#4ade80" fill-opacity=".35" stroke="#4ade80"/>
-          <path d="M184 118 L164 178 L204 178 Z" fill="#4ade80" fill-opacity=".35" stroke="#4ade80"/>
-        `,
-        sun: `
-          <circle cx="120" cy="142" r="48" fill="#fb923c" fill-opacity=".35" stroke="#fde047" stroke-width="3.5"/>
-          <g stroke="#fde047" stroke-width="3">
-            <line x1="120" y1="46" x2="120" y2="82"/><line x1="120" y1="202" x2="120" y2="238"/>
-            <line x1="24" y1="142" x2="60" y2="142"/><line x1="180" y1="142" x2="216" y2="142"/>
-          </g>
-          <text x="120" y="156" text-anchor="middle" font-size="36" fill="#fef08a">☼</text>
-        `
-      };
-      return `<svg viewBox="0 0 240 320" xmlns="http://www.w3.org/2000/svg">
-        <defs><linearGradient id="bg${id}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#281852"/><stop offset="100%" stop-color="#0d081c"/>
-        </linearGradient></defs>
-        <rect width="240" height="320" fill="url(#bg${id})"/>
-        <rect x="10" y="10" width="220" height="300" rx="14" fill="none" stroke="#f59e0b" stroke-width="2.5"/>
-        ${arts[id] || arts.wheel}
-        <rect x="18" y="264" width="204" height="34" rx="8" fill="#17102e" stroke="#f59e0b" stroke-opacity=".6"/>
-        <text x="120" y="286" text-anchor="middle" font-size="13" font-weight="700" fill="#fde68a">${title}</text>
-      </svg>`;
-    }
 
     const DECK = [
       { id:'fool', n:{ te:'ద ఫూల్', en:'The Fool', hi:'द फूल' }, u:{ te:'కొత్త ఆరంభం', en:'New start', hi:'नई शुरुआत' }, r:{ te:'ఆలస్యం', en:'Delay', hi:'देरी' } },
@@ -317,212 +207,141 @@
       { id:'sun', n:{ te:'ద సన్', en:'The Sun', hi:'द सन' }, u:{ te:'విజయం', en:'Success', hi:'सफलता' }, r:{ te:'తాత్కాలిక నీడ', en:'Clouding', hi:'छाया' } }
     ];
 
-    let lang = 'te';
-    let unlocked = false;
-    let lastQuestion = '';
-    let lastBotText = '';
-    let cards = [];
-    let deferredInstall = null;
-
-    function shuffleCards() {
-      const labels = UI[lang].pos;
-      const pool = [...DECK].sort(() => Math.random() - 0.5).slice(0, 3);
-      cards = labels.map((pos, idx) => ({
-        pos, card: pool[idx], reversed: Math.random() < 0.35, open: false
-      }));
+    function cardBackArt(){
+      return `<svg viewBox="0 0 240 320" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="320" fill="#120c26"/><rect x="12" y="12" width="216" height="296" rx="14" fill="none" stroke="#f59e0b" stroke-width="2.5"/><text x="120" y="176" text-anchor="middle" font-size="48" fill="#f59e0b">✦</text></svg>`;
+    }
+    function cardFrontArt(id, title){
+      return `<svg viewBox="0 0 240 320" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="320" fill="#1b1238"/><rect x="10" y="10" width="220" height="300" rx="14" fill="none" stroke="#f59e0b" stroke-width="2.5"/><circle cx="120" cy="145" r="56" fill="none" stroke="#fde68a" stroke-width="2.5"/><text x="120" y="160" text-anchor="middle" font-size="42" fill="#fde047">${id==='wheel'?'☸':'✦'}</text><text x="120" y="282" text-anchor="middle" font-size="14" fill="#fde68a">${title}</text></svg>`;
     }
 
-    function setLang(l) {
-      lang = l;
-      document.documentElement.lang = l;
-      ['te','en','hi'].forEach(k => document.getElementById('lang-'+k).classList.toggle('active', k === l));
-      const u = UI[l];
-      document.getElementById('appTitle').textContent = u.title;
-      document.getElementById('appSub').textContent = u.sub;
-      document.getElementById('prepareBtn').textContent = u.prepare;
-      document.getElementById('resetBtn').textContent = u.reset;
-      document.getElementById('qaTitle').textContent = u.qaTitle;
-      document.getElementById('autoSpeakLabel').textContent = u.autoSpeak;
-      document.getElementById('askBtn').textContent = u.ask;
-      document.getElementById('questionInput').placeholder = u.ph;
-      document.getElementById('quickQs').innerHTML = u.chips.map(([label, q]) =>
-        `<button type="button" class="chip" onclick="submitQuestion('${q.replace(/'/g,"\\'")}')">${label}</button>`
-      ).join('');
-      cards = cards.map((c, i) => ({ ...c, pos: u.pos[i] }));
-      updateStepUI();
-      renderBoard();
-      if (cards.length === 3 && cards.every(c => c.open)) renderSynthesis();
+    let lang='te', unlocked=false, cards=[], lastBotText='', deferredInstall=null;
+
+    function shuffleCards(){
+      const pool=[...DECK].sort(()=>Math.random()-0.5).slice(0,3);
+      cards=UI[lang].pos.map((pos,i)=>({pos,card:pool[i],reversed:Math.random()<0.35,open:false}));
     }
 
-    function updateStepUI() {
-      const u = UI[lang];
-      const allOpen = cards.length === 3 && cards.every(c => c.open);
-      const badge = document.getElementById('stepBadge');
-      const hint = document.getElementById('stepHint');
-      if (allOpen) {
-        badge.textContent = u.step3;
-        hint.textContent = u.hint3;
-      } else if (unlocked) {
-        badge.textContent = u.step2;
-        hint.textContent = u.hint2;
-      } else {
-        badge.textContent = u.step1;
-        hint.textContent = u.hint1;
-      }
+    function setLang(l){
+      lang=l;
+      ['te','en','hi'].forEach(k=>document.getElementById('lang-'+k).classList.toggle('active',k===l));
+      const u=UI[l];
+      document.getElementById('prepareBtn').textContent=u.prepare;
+      document.getElementById('resetBtn').textContent=u.reset;
+      document.getElementById('qaTitle').textContent=u.qaTitle;
+      document.getElementById('autoSpeakLabel').textContent=u.autoSpeak;
+      document.getElementById('askBtn').textContent=u.ask;
+      document.getElementById('questionInput').placeholder=u.ph;
+      cards=cards.map((c,i)=>({...c,pos:u.pos[i]}));
+      updateStepUI(); renderBoard();
     }
 
-    function renderBoard() {
-      const u = UI[lang];
-      document.getElementById('board').innerHTML = cards.map((c, i) => `
-        <div class="tarot-card ${!unlocked ? 'locked' : ''} ${c.open ? 'revealed' : ''}" onclick="flipCard(${i})">
+    function updateStepUI(){
+      const u=UI[lang], allOpen=cards.length===3 && cards.every(c=>c.open);
+      const badge=document.getElementById('stepBadge'), hint=document.getElementById('stepHint');
+      if(allOpen){ badge.textContent=u.step3; hint.textContent=u.hint3; }
+      else if(unlocked){ badge.textContent=u.step2; hint.textContent=u.hint2; }
+      else{ badge.textContent=u.step1; hint.textContent=u.hint1; }
+    }
+
+    function renderBoard(){
+      const u=UI[lang];
+      document.getElementById('board').innerHTML=cards.map((c,i)=>`
+        <div class="tarot-card ${!unlocked?'locked':''} ${c.open?'revealed':''}" onclick="flipCard(${i})">
           <div class="pos">${c.pos}</div>
-          <div class="art-frame ${c.open && c.reversed ? 'rev' : ''}">
-            ${c.open ? cardFrontArt(c.card.id, c.card.n[lang]) : cardBackArt()}
-          </div>
-          ${c.open ? `
-            <div class="name">${c.card.n[lang]}</div>
-            <span class="orient">${c.reversed ? 'Reversed' : 'Upright'}</span>
-            <div class="meaning">${c.reversed ? c.card.r[lang] : c.card.u[lang]}</div>
-          ` : `<div class="muted">${unlocked ? u.openText : u.lockText}</div>`}
-        </div>
-      `).join('');
+          <div class="art-frame ${c.open&&c.reversed?'rev':''}">${c.open?cardFrontArt(c.card.id,c.card.n[lang]):cardBackArt()}</div>
+          ${c.open?`<div class="name">${c.card.n[lang]}</div><span class="orient">${c.reversed?'Reversed':'Upright'}</span><div class="meaning">${c.reversed?c.card.r[lang]:c.card.u[lang]}</div>`:`<div class="muted">${unlocked?u.openText:u.lockText}</div>`}
+        </div>`).join('');
     }
 
-    function buildCombinedStory() {
-      const [p, pr, f] = cards;
-      const pText = p.reversed ? p.card.r[lang] : p.card.u[lang];
-      const prText = pr.reversed ? pr.card.r[lang] : pr.card.u[lang];
-      const fText = f.reversed ? f.card.r[lang] : f.card.u[lang];
-      if (lang === 'en') {
-        return `From ${p.card.n.en} (${pText}) in the past, you moved into ${pr.card.n.en} (${prText}) now, leading toward ${f.card.n.en} (${fText}). Stay steady with your decisions.`;
-      }
-      if (lang === 'hi') {
-        return `अतीत में ${p.card.n.hi} (${pText}) से होते हुए आप वर्तमान में ${pr.card.n.hi} (${prText}) पर हैं और आगे ${f.card.n.hi} (${fText}) की ओर बढ़ रहे हैं। संतुलन रखें।`;
-      }
-      return `గతంలో ${p.card.n.te} (${pText}) నుండి మొదలై, ప్రస్తుతం ${pr.card.n.te} (${prText}) దశలో ఉండి, ముందుకు ${f.card.n.te} (${fText}) వైపు వెళ్తున్నారు. తొందరపడకుండా స్పష్టమైన నిర్ణయం తీసుకోండి.`;
+    function combinedStory(){
+      const [p,pr,f]=cards;
+      const pT=p.reversed?p.card.r[lang]:p.card.u[lang], prT=pr.reversed?pr.card.r[lang]:pr.card.u[lang], fT=f.reversed?f.card.r[lang]:f.card.u[lang];
+      if(lang==='en') return `Past (${p.card.n.en}: ${pT}) → Present (${pr.card.n.en}: ${prT}) → Future (${f.card.n.en}: ${fT}).`;
+      if(lang==='hi') return `भूत (${p.card.n.hi}: ${pT}) → वर्तमान (${pr.card.n.hi}: ${prT}) → भविष्य (${f.card.n.hi}: ${fT}).`;
+      return `గతం (${p.card.n.te}: ${pT}) → ప్రస్తుతం (${pr.card.n.te}: ${prT}) → భవిష్యత్తు (${f.card.n.te}: ${fT}).`;
     }
 
-    function renderSynthesis() {
-      const story = buildCombinedStory();
-      const detail = cards.map(c => `${c.pos}: ${c.card.n[lang]} (${c.reversed ? 'Reversed' : 'Upright'})`).join(' • ');
-      document.getElementById('readingPanel').innerHTML = `
-        <div class="synthesis-box">
-          <div><strong>${UI[lang].synthPrefix}</strong>${story}</div>
-          <div class="muted" style="margin-top:6px">${detail}</div>
-        </div>
-      `;
-      return `${UI[lang].synthPrefix}${story}`;
+    function addMsg(text,who){
+      const box=document.getElementById('chatBox'), el=document.createElement('div');
+      el.className=`msg ${who}`; el.textContent=text; box.appendChild(el); box.scrollTop=box.scrollHeight;
+      if(who==='bot'){ lastBotText=text; if(document.getElementById('autoSpeak').checked) speakText(text); }
     }
 
-    function addMsg(text, who) {
-      const box = document.getElementById('chatBox');
-      const el = document.createElement('div');
-      el.className = `msg ${who}`;
-      el.textContent = text;
-      box.appendChild(el);
-      box.scrollTop = box.scrollHeight;
-      if (who === 'bot') {
-        lastBotText = text;
-        if (document.getElementById('autoSpeak').checked) speakText(text);
-      }
-    }
-
-    function speakText(text) {
-      if (!('speechSynthesis' in window)) return;
+    function speakText(text){
+      if(!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
-      const ut = new SpeechSynthesisUtterance(text);
-      ut.lang = UI[lang].speech;
+      const ut=new SpeechSynthesisUtterance(text);
+      ut.lang=UI[lang].speech;
       window.speechSynthesis.speak(ut);
     }
+    function speakLast(){ if(lastBotText) speakText(lastBotText); }
 
-    function speakLast() {
-      if (lastBotText) speakText(lastBotText);
+    function prepareThreeCards(){
+      unlocked=true; shuffleCards();
+      document.getElementById('readingPanel').innerHTML='';
+      updateStepUI(); renderBoard();
+      addMsg(UI[lang].goDraw,'bot');
     }
 
-    function prepareThreeCards(fromQuestion = '') {
-      if (fromQuestion) lastQuestion = fromQuestion;
-      unlocked = true;
-      shuffleCards();
-      document.getElementById('readingPanel').innerHTML = '';
-      updateStepUI();
-      renderBoard();
-      addMsg(UI[lang].goDraw, 'bot');
-    }
-
-    function flipCard(i) {
-      if (!unlocked) {
-        addMsg(UI[lang].needAsk, 'bot');
-        return;
-      }
-      if (cards[i].open) return;
-      cards[i].open = true;
-      renderBoard();
-      updateStepUI();
-      if (cards.every(c => c.open)) {
-        const msg = renderSynthesis();
-        addMsg(msg, 'bot');
+    function flipCard(i){
+      if(!unlocked){ addMsg(UI[lang].needAsk,'bot'); return; }
+      if(cards[i].open) return;
+      cards[i].open=true; renderBoard(); updateStepUI();
+      if(cards.every(c=>c.open)){
+        const msg=UI[lang].synthPrefix+combinedStory();
+        document.getElementById('readingPanel').innerHTML=`<div class="synthesis-box"><strong>${UI[lang].synthPrefix}</strong>${combinedStory()}</div>`;
+        addMsg(msg,'bot');
       }
     }
 
-    function submitQuestion(q) {
-      addMsg(q, 'user');
-      lastQuestion = q;
-      prepareThreeCards(q);
-    }
-
-    function handleAsk(e) {
+    function handleAsk(e){
       e.preventDefault();
-      const inp = document.getElementById('questionInput');
-      const q = inp.value.trim();
-      if (!q) return;
-      inp.value = '';
-      submitQuestion(q);
-    }
+      const inp=document.getElementById('questionInput'), q=inp.value.trim();
+      if(!q) return; inp.value=''; addMsg(q,'user');
 
-    function startVoiceInput() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        alert('Chrome/Android లో మైక్ సపోర్ట్ పనిచేస్తుంది.');
+      const allOpen=cards.length===3 && cards.every(c=>c.open);
+      if(!unlocked){
+        prepareThreeCards();
         return;
       }
-      const rec = new SR();
-      rec.lang = UI[lang].speech;
-      rec.onresult = (ev) => {
-        const txt = ev.results[0][0].transcript;
-        document.getElementById('questionInput').value = txt;
-        submitQuestion(txt);
+      if(allOpen){
+        if(STRICT_ONE_QUESTION){ addMsg(UI[lang].strictMsg,'bot'); return; }
+        addMsg(`"${q}" — ${combinedStory()}`,'bot');
+      }else{
+        addMsg(UI[lang].hint2,'bot');
+      }
+    }
+
+    function startVoiceInput(){
+      const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+      if(!SR){ alert('Chrome/Android లో మైక్ వాడండి.'); return; }
+      const rec=new SR(); rec.lang=UI[lang].speech;
+      rec.onerror=(ev)=>alert('Mic error: '+ev.error);
+      rec.onresult=(ev)=>{
+        const txt=ev.results[0][0].transcript;
+        document.getElementById('questionInput').value=txt;
+        document.getElementById('askBtn').click();
       };
       rec.start();
     }
 
-    function resetSession() {
-      unlocked = false;
-      lastQuestion = '';
-      shuffleCards();
-      document.getElementById('readingPanel').innerHTML = '';
-      document.getElementById('chatBox').innerHTML = '';
-      updateStepUI();
-      renderBoard();
-      addMsg(UI[lang].hint1, 'bot');
+    function resetSession(){
+      unlocked=false; shuffleCards();
+      document.getElementById('readingPanel').innerHTML='';
+      document.getElementById('chatBox').innerHTML='';
+      updateStepUI(); renderBoard(); addMsg(UI[lang].hint1,'bot');
     }
 
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredInstall = e;
-    });
-
-    document.getElementById('installAppBtn').addEventListener('click', async () => {
-      if (deferredInstall) {
-        deferredInstall.prompt();
-        await deferredInstall.userChoice;
-        deferredInstall = null;
-        return;
-      }
+    window.addEventListener('beforeinstallprompt',(e)=>{ e.preventDefault(); deferredInstall=e; });
+    document.getElementById('installAppBtn').addEventListener('click',async()=>{
+      if(deferredInstall){ deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall=null; return; }
       alert('Chrome మెనూ (⋮) లో "Install app" లేదా "Add to Home screen" నొక్కండి.');
     });
 
-    resetSession();
-    setLang('te');
+    if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js').catch(()=>{}); }
+    resetSession(); setLang('te');
   </script>
 </body>
 </html>
+
+   
