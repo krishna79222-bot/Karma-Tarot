@@ -1,22 +1,28 @@
+const CACHE_NAME = "karma-tarot-v2";
+
 self.addEventListener("install", (e) => {
-  e.waitUntil(
-    caches.open("karma-tarot-v1").then((cache) =>
-      cache.addAll([
-        "/Karma-Tarot/",
-        "/Karma-Tarot/index.html",
-        "/Karma-Tarot/manifest.json"
-      ])
-    )
-  );
   self.skipWaiting();
 });
 
 self.addEventListener("activate", (e) => {
-  e.waitUntil(self.clients.claim());
+  e.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
 });
 
 self.addEventListener("fetch", (e) => {
+  if (e.request.method !== "GET") return;
   e.respondWith(
-    caches.match(e.request).then((res) => res || fetch(e.request))
+    fetch(e.request)
+      .then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then((c) => c.put(e.request, copy));
+        return res;
+      })
+      .catch(() => caches.match(e.request))
   );
 });
+
