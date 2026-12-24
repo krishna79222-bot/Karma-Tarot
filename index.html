@@ -57,9 +57,8 @@
     }
     .tarot-card.locked{opacity:.62;cursor:not-allowed}
     .pos{font-size:12px;color:var(--gold2);font-weight:800}
-    /* Classic Rider-Waite style frame */
     .rw-frame{
-      width:100%;aspect-ratio:2/3.3;max-height:330px;border-radius:12px;
+      width:100%;aspect-ratio:2/3.3;max-height:335px;border-radius:12px;
       background:#f3ead2;color:#1b1612;border:6px solid #e7dcc0;
       display:flex;flex-direction:column;justify-content:space-between;padding:8px;
       box-shadow:inset 0 0 0 1.5px #222;
@@ -67,7 +66,7 @@
     .rw-frame.rev{transform:rotate(180deg)}
     .rw-top{font-size:11px;font-weight:800;letter-spacing:.6px;border-bottom:1px solid #333;padding-bottom:3px}
     .rw-art{flex:1;display:flex;align-items:center;justify-content:center;width:100%;overflow:hidden}
-    .rw-art img,.rw-art svg{width:100%;height:100%;object-fit:cover;display:block}
+    .rw-art svg{width:100%;height:100%;display:block}
     .rw-title{font-size:12px;font-weight:900;border-top:1.5px solid #222;padding-top:4px;text-transform:uppercase}
     .meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
     .orient{font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(139,92,246,.32);color:#ede9fe}
@@ -148,35 +147,35 @@
 
   <script>
     const MAJOR = [
-      ['0','The Fool','ద ఫూల్','द फूल','కొత్త ఆరంభం','New start','नई शुरुआत'],
-      ['I','The Magician','ద మెజీషియన్','द मैजिशियन','నైపుణ్యం','Skill','कौशल'],
-      ['II','The High Priestess','హై ప్రీస్టెస్','हाई प्रीस्टेस','అంతర్ దృష్టి','Intuition','अंतर्ज्ञान'],
-      ['III','The Empress','ద ఎంప్రెస్','द एम्प्रेस','సమృద్ధి','Abundance','समृद्धि'],
-      ['IV','The Emperor','ద ఎంపరర్','द एम्परर','నియంత్రణ','Authority','अनुशासन'],
-      ['V','The Hierophant','హైరోఫంట్','हाइरोफैंट','మార్గదర్శనం','Tradition','मार्गदर्शन'],
-      ['VI','The Lovers','ద లవర్స్','द लवर्स','ఎంపిక & బంధం','Choice & bond','चयन व संबंध'],
-      ['VII','The Chariot','ద చారియట్','द चैरियट','విజయ గమనం','Victory drive','विजय गति'],
-      ['VIII','Strength','స్ట్రెంత్','स्ट्रेंथ','ధైర్యం & ఓపిక','Inner strength','आंतरिक बल'],
-      ['IX','The Hermit','ద హెర్మిట్','द हर्मिट','ఆత్మశోధన','Introspection','आत्मचिंतन'],
-      ['X','Wheel of Fortune','వీల్ ఆఫ్ ఫార్చూన్','व्हील ऑफ फॉर्च्यून','కర్మ మలుపు','Karma turn','कर्म मोड़'],
-      ['XI','Justice','జస్టిస్','जस्टिस','న్యాయం','Balance','न्याय'],
-      ['XII','The Hanged Man','హ్యాంగ్డ్ మ్యాన్','हैंग्ड मैन','కొత్త దృష్టి','New view','नया दृष्टिकोण'],
-      ['XIII','Death','డెత్','डेత్','ముగింపు & మార్పు','Transformation','परिवर्तन'],
-      ['XIV','Temperance','టెంపరెన్స్','टेम्परेंस','సమతుల్యత','Harmony','संतुलन'],
-      ['XV','The Devil','ద డెవిల్','द डेविल','బంధనాలు','Attachment','बंधन'],
-      ['XVI','The Tower','ద టవర్','द टॉवर','ఆకస్మిక మార్పు','Sudden shift','अचानक बदलाव'],
-      ['XVII','The Star','ద స్టార్','द स्टार','ఆశ & శాంతి','Hope & calm','आशा व शांति'],
-      ['XVIII','The Moon','ద మూన్','द मून','భ్రమ & కలలు','Illusion','भ्रम'],
-      ['XIX','The Sun','ద సన్','द सन','స్పష్టత & విజయం','Success','सफलता'],
-      ['XX','Judgement','జడ్జ్‌మెంట్','जजमेंट','మేల్కొలుపు','Awakening','जागृति'],
-      ['XXI','The World','ద వరల్డ్','द वर्ड','పూర్తిత','Completion','पूर्णता']
+      ['0','The Fool','ద ఫూల్','द फूल','కొత్త ఆరంభం','New start','नई शुरुआत','#f9e39c','#2f5d8a','☀'],
+      ['I','The Magician','ద మెజీషియన్','द मैजिशियन','నైపుణ్యం','Skill','कौशल','#f6c84c','#7c2d12','∞'],
+      ['II','The High Priestess','హై ప్రీస్టెస్','हाई प्रीस्टेस','అంతర్ దృష్టి','Intuition','अंतर्ज्ञान','#93c5fd','#1e3a8a','☽'],
+      ['III','The Empress','ద ఎంప్రెస్','द एम्प्रेस','సమృద్ధి','Abundance','समृद्धि','#86efac','#14532d','✿'],
+      ['IV','The Emperor','ద ఎంపరర్','द एम्परर','నియంత్రణ','Authority','अनुशासन','#fca5a5','#7f1d1d','♛'],
+      ['V','The Hierophant','హైరోఫంట్','हाइरोफैंट','మార్గదర్శనం','Tradition','मार्गदर्शन','#fde68a','#451a03','☥'],
+      ['VI','The Lovers','ద లవర్స్','द लवर्स','ఎంపిక & బంధం','Choice & bond','चयन व संबंध','#fbcfe8','#831843','♥'],
+      ['VII','The Chariot','ద చారియట్','द चैरियट','విజయ గమనం','Victory drive','विजय गति','#bae6fd','#0c4a6e','⚡'],
+      ['VIII','Strength','స్ట్రెంత్','स्ट्रेंथ','ధైర్యం & ఓపిక','Inner strength','आंतरिक बल','#fed7aa','#7c2d12','♌'],
+      ['IX','The Hermit','ద హెర్మిట్','द हर्मिट','ఆత్మశోధన','Introspection','आत्मचिंतन','#cbd5e1','#1e293b','🕯'],
+      ['X','Wheel of Fortune','వీల్ ఆఫ్ ఫార్చూన్','व्हील ऑफ फॉर्च्यून','కర్మ మలుపు','Karma turn','कर्म मोड़','#fde047','#1e1b4b','☸'],
+      ['XI','Justice','జస్టిస్','जस्टिस','న్యాయం','Balance','न्याय','#a7f3d0','#064e3b','⚖'],
+      ['XII','The Hanged Man','హ్యాంగ్డ్ మ్యాన్','हैंग्ड मैन','కొత్త దృష్టి','New view','नया दृष्टिकोण','#c4b5fd','#3b0764','⚯'],
+      ['XIII','Death','డెత్','डेత్','ముగింపు & మార్పు','Transformation','परिवर्तन','#d1d5db','#111827','🌹'],
+      ['XIV','Temperance','టెంపరెన్స్','टेम्परेंस','సమతుల్యత','Harmony','संतुलन','#99f6e4','#134e4a','🏺'],
+      ['XV','The Devil','ద డెవిల్','द डेविल','బంధనాలు','Attachment','बंधन','#fca5a5','#450a0a','⛓'],
+      ['XVI','The Tower','ద టవర్','द टॉवर','ఆకస్మిక మార్పు','Sudden shift','अचानक बदलाव','#fdba74','#431407','🌩'],
+      ['XVII','The Star','ద స్టార్','द स्टार','ఆశ & శాంతి','Hope & calm','आशा व शांति','#a5f3fc','#164e63','★'],
+      ['XVIII','The Moon','ద మూన్','द मून','భ్రమ & కలలు','Illusion','भ्रम','#ddd6fe','#2e1065','☾'],
+      ['XIX','The Sun','ద సన్','द सन','స్పష్టత & విజయం','Success','सफलता','#fef08a','#9a3412','☼'],
+      ['XX','Judgement','జడ్జ్‌మెంట్','जजमेंट','మేల్కొలుపు','Awakening','जागृति','#e9d5ff','#4c1d95','📯'],
+      ['XXI','The World','ద వరల్డ్','द वर्ड','పూర్తిత','Completion','पूर्णता','#bbf7d0','#14532d','🌍']
     ];
 
     const SUITS = [
-      { key:'wands', sym:'🪄', en:'Wands', te:'వాండ్స్', hi:'वांड्स', uTe:'శక్తి & ఉత్సాహం', uEn:'Drive', uHi:'ऊर्जा' },
-      { key:'cups', sym:'🏆', en:'Cups', te:'కప్స్', hi:'कप्स', uTe:'భావాలు & ప్రేమ', uEn:'Emotion', uHi:'भावना' },
-      { key:'swords', sym:'⚔', en:'Swords', te:'స్వోర్డ్స్', hi:'स्वॉर्ड्स', uTe:'ఆలోచన & స్పష్టత', uEn:'Clarity', uHi:'स्पष्टता' },
-      { key:'pentacles', sym:'🪙', en:'Pentacles', te:'పెంటకిల్స్', hi:'पेंटाकल्स', uTe:'డబ్బు & స్థిరత్వం', uEn:'Wealth', uHi:'धन व स्थिरता' }
+      { key:'wands', sym:'🪄', en:'Wands', te:'వాండ్స్', hi:'वांड्स', sky:'#fed7aa', ink:'#7c2d12', uTe:'శక్తి & ఉత్సాహం', uEn:'Drive', uHi:'ऊर्जा' },
+      { key:'cups', sym:'🏆', en:'Cups', te:'కప్స్', hi:'कप्स', sky:'#bae6fd', ink:'#0c4a6e', uTe:'భావాలు & ప్రేమ', uEn:'Emotion', uHi:'भावना' },
+      { key:'swords', sym:'⚔', en:'Swords', te:'స్వోర్డ్స్', hi:'स्वॉर्ड्स', sky:'#e2e8f0', ink:'#1e293b', uTe:'ఆలోచన & స్పష్టత', uEn:'Clarity', uHi:'स्पष्टता' },
+      { key:'pentacles', sym:'🪙', en:'Pentacles', te:'పెంటకిల్స్', hi:'पेंटाकल्स', sky:'#bbf7d0', ink:'#14532d', uTe:'డబ్బు & స్థిరత్వం', uEn:'Wealth', uHi:'धन व स्थिरता' }
     ];
 
     const RANKS = [
@@ -185,18 +184,16 @@
       ['Page','పేజ్','पेज'],['Knight','నైట్','नाइट'],['Queen','క్వీన్','क्वीन'],['King','కింగ్','किंग']
     ];
 
-    // Build full 78-card deck
     const DECK_78 = [
-      ...MAJOR.map(([num,en,te,hi,uTe,uEn,uHi],idx)=>({
-        code:`major-${idx}`, num, en, te, hi,
-        u:{ te:uTe, en:uEn, hi:uHi }, r:{ te:'ఆలస్యం / పునరాలోచన', en:'Delay / review', hi:'विलंब / पुनर्विचार' },
-        img:`./cards/major-${idx}.jpg`, sym:'✦'
+      ...MAJOR.map(([num,en,te,hi,uTe,uEn,uHi,sky,ink,sym],idx)=>({
+        code:`major-${idx}`, num, en, te, hi, sky, ink, sym, isMajor:true,
+        u:{ te:uTe, en:uEn, hi:uHi }, r:{ te:'ఆలస్యం / పునరాలోచన', en:'Delay / review', hi:'विलंब / पुनर्विचार' }
       })),
       ...SUITS.flatMap(s => RANKS.map(([rEn,rTe,rHi],i)=>({
         code:`${s.key}-${i+1}`, num:rEn,
         en:`${rEn} of ${s.en}`, te:`${rTe} ఆఫ్ ${s.te}`, hi:`${rHi} ऑफ ${s.hi}`,
-        u:{ te:s.uTe, en:s.uEn, hi:s.uHi }, r:{ te:'అడ్డంకి / జాగ్రత్త', en:'Block / caution', hi:'बाधा / सावधानी' },
-        img:`./cards/${s.key}-${i+1}.jpg`, sym:s.sym
+        sky:s.sky, ink:s.ink, sym:s.sym, isMajor:false, count:Math.min(i+1,10),
+        u:{ te:s.uTe, en:s.uEn, hi:s.uHi }, r:{ te:'అడ్డంకి / జాగ్రత్త', en:'Block / caution', hi:'बाधा / सावधानी' }
       })))
     ];
 
@@ -252,17 +249,34 @@
       cards=UI[lang].pos.map((pos,i)=>({ pos, card:picked[i], reversed:Math.random()<0.35, open:false }));
     }
 
+    function drawCardSvg(card){
+      const scene = card.code === 'major-10'
+        ? `<circle cx="110" cy="112" r="62" fill="#2c1d52" stroke="#d97706" stroke-width="5"/>
+           <circle cx="110" cy="112" r="42" fill="none" stroke="#fde68a" stroke-width="3"/>
+           <path d="M110 50 V174 M48 112 H172 M66 68 L154 156 M154 68 L66 156" stroke="#fbbf24" stroke-width="2.5"/>
+           <circle cx="110" cy="112" r="16" fill="#f59e0b"/>`
+        : card.isMajor
+          ? `<rect x="26" y="34" width="168" height="156" rx="14" fill="${card.sky}" stroke="${card.ink}" stroke-width="2.5"/>
+             <circle cx="110" cy="96" r="38" fill="#fef08a" stroke="${card.ink}" stroke-width="2"/>
+             <text x="110" y="116" text-anchor="middle" font-size="44" fill="${card.ink}">${card.sym}</text>
+             <path d="M26 168 Q110 132 194 168 V190 H26 Z" fill="${card.ink}" fill-opacity=".18"/>`
+          : `<rect x="26" y="34" width="168" height="156" rx="14" fill="${card.sky}" stroke="${card.ink}" stroke-width="2.5"/>
+             <text x="110" y="128" text-anchor="middle" font-size="68" fill="${card.ink}">${card.sym}</text>
+             <text x="110" y="176" text-anchor="middle" font-size="18" font-weight="800" fill="${card.ink}">${card.num}</text>`;
+
+      return `
+        <svg viewBox="0 0 220 230" xmlns="http://www.w3.org/2000/svg">
+          <rect width="220" height="230" fill="#f3ead2"/>
+          ${scene}
+        </svg>
+      `;
+    }
+
     function cardArtwork(c){
       const title=c.card[lang];
       return `
         <div class="rw-top">${c.card.num}</div>
-        <div class="rw-art">
-          <img src="${c.card.img}" alt="${title}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
-          <div style="display:none;width:100%;height:100%;align-items:center;justify-content:center;flex-direction:column;background:linear-gradient(180deg,#e9dec2,#d2c19b)">
-            <div style="font-size:42px">${c.card.sym}</div>
-            <div style="font-size:10px;padding:0 6px;color:#3b2d18">${c.card.en}</div>
-          </div>
-        </div>
+        <div class="rw-art">${drawCardSvg(c.card)}</div>
         <div class="rw-title">${title}</div>
       `;
     }
@@ -293,14 +307,15 @@
       return `3 కార్డ్స్ కలిపి భావం (${p.card.te}, ${pr.card.te}, ${f.card.te}): ${pM} → ${prM} → ${fM}.`;
     }
 
-    function speakText(t){
-      if(!('speechSynthesis' in window) || !document.getElementById('autoSpeak').checked) return;
+    function speakText(t, force=false){
+      if(!('speechSynthesis' in window)) return;
+      if(!force && !document.getElementById('autoSpeak').checked) return;
       window.speechSynthesis.cancel();
       const u=new SpeechSynthesisUtterance(t);
       u.lang=UI[lang].speech;
       window.speechSynthesis.speak(u);
     }
-    function speakLast(){ if(lastBotText){ const prev=document.getElementById('autoSpeak').checked; document.getElementById('autoSpeak').checked=true; speakText(lastBotText); document.getElementById('autoSpeak').checked=prev; } }
+    function speakLast(){ if(lastBotText) speakText(lastBotText, true); }
 
     function addMsg(t,who,speak=true){
       const box=document.getElementById('chatBox');
@@ -325,9 +340,12 @@
 
     function flipCard(i){
       if(!unlocked) return;
-      if(cards[i].open) return;
-      cards[i].open=true; renderBoard(); updateStep();
-      if(cards.every(c=>c.open)){
+      const c=cards[i];
+      const orientText = c.reversed ? 'Reversed' : 'Upright';
+      speakText(`${c.card[lang]} ${orientText}`, true);
+      if(c.open) return;
+      c.open=true; renderBoard(); updateStep();
+      if(cards.every(x=>x.open)){
         const msg=combinedStory();
         document.getElementById('readingPanel').innerHTML=`<div class="synthesis-box"><strong>${msg}</strong></div>`;
         addMsg(msg,'bot');
@@ -380,7 +398,7 @@
     window.addEventListener('beforeinstallprompt',(e)=>{ e.preventDefault(); deferredInstall=e; });
     document.getElementById('installAppBtn').addEventListener('click',async()=>{
       if(deferredInstall){ deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall=null; return; }
-      alert('Chrome ⋮ మెనూలో "Install app" లేదా "Add to Home screen" నొక్కండి. (icon-192.png & icon-512.png యాడ్ చేస్తే ప్రాంప్ట్ వస్తుంది)');
+      alert('Chrome ⋮ మెనూలో "Install app" లేదా "Add to Home screen" నొక్కండి.');
     });
 
     if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js').catch(()=>{}); }
